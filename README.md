@@ -71,6 +71,22 @@ When `turbowarp-aframe` is loaded, those writes go through its runtime capabilit
 
 `create AR scene` takes `above-stage` or `below-stage`, the same two values `turbowarp-aframe` uses for its 3D scene host, and an unrecognized value falls back to `above-stage`. On `above-stage` the camera background is given a stacking position one step below the 3D scene host, so a 3D scene always renders over the camera image. That ordering is fixed by the two extensions; there is no layer value that asks for it.
 
+## Session status and axis names
+
+`AR status` (and `arStatus()` on the runtime capability) returns one of these strings, so a script can branch on it:
+
+| Value | Meaning |
+|---|---|
+| `idle` | No session. The initial value, and the value after `stop AR scene`. |
+| `starting` | `create AR scene` is acquiring the camera. |
+| `running` | The camera lease is held and the background is mounted. `AR scene is running?` is true only in this state. |
+| `no-camera-source` | `turbowarp-camera-source` is not loaded. `create AR scene` does not throw; it records this status and returns. |
+| `camera-error` | Acquiring the camera or mounting the background failed. |
+
+Running `create AR scene` again stops the previous session first. Target state set by the blocks (`define AR target`, `set AR target ...`) works in every status, with or without a camera.
+
+The `AXIS` input of `AR target [TARGET_ID] position [AXIS]` and `AR target [TARGET_ID] rotation [AXIS]` accepts `x`, `y`, or `z`, ignoring case and surrounding spaces; any other value returns the `x` axis. An unknown target returns `0`.
+
 ## Runtime capability
 
 An extension that builds an AR scene from a description, rather than from blocks, can read
