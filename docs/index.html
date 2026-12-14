@@ -47,6 +47,9 @@ set AR target [marker-1] visible [true] confidence [1]</code></pre>
   <h2>A-Frame integration</h2>
   <p>A-Frame is optional. Attached selectors receive <code>visible</code>, <code>position</code>, <code>rotation</code>, <code>data-ar-target</code>, and <code>data-ar-confidence</code> attributes.</p>
 
+  <h2>Session status</h2>
+  <p><code>AR status</code> returns <code>idle</code>, <code>starting</code>, <code>running</code>, <code>no-camera-source</code> (camera-source is not loaded; <code>create AR scene</code> does not throw), or <code>camera-error</code>. The <code>AXIS</code> input of the position and rotation reporters accepts <code>x</code>, <code>y</code>, or <code>z</code>; any other value returns <code>x</code>.</p>
+
   <h2>Development</h2>
   <p>See the repository README and architecture documentation for build, test, release, and compatibility details.</p>
 <!-- BEGIN COMPLETE BLOCK REFERENCE -->

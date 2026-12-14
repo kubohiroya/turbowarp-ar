@@ -71,6 +71,22 @@ A-Frame は任意です。CSS selector で node を attach すると、TurboWarp
 
 `create AR scene` が受け取るのは `above-stage` と `below-stage` の2つだけで、これは `turbowarp-aframe` が 3D scene host に使うのと同じ語彙です。認識できない値は `above-stage` に丸めます。`above-stage` のとき、カメラ背景は 3D scene host の1つ下の重なり位置に置かれるため、3D scene は常にカメラ映像の上に描かれます。この順序は2つの拡張が固定しているもので、それを要求する layer 値は存在しません。
 
+## セッション状態と軸の名前
+
+`AR status`（runtime capability では `arStatus()`）は次のいずれかの文字列を返すため、スクリプトで分岐に使えます。
+
+| 値 | 意味 |
+|---|---|
+| `idle` | セッションなし。初期値で、`stop AR scene` の後もこの値になります。 |
+| `starting` | `create AR scene` がカメラを取得している途中です。 |
+| `running` | カメラの lease を保持し、背景を設置済みです。`AR scene is running?` はこの状態だけ true になります。 |
+| `no-camera-source` | `turbowarp-camera-source` が読み込まれていません。`create AR scene` は例外を投げず、この状態を記録して戻ります。 |
+| `camera-error` | カメラの取得または背景の設置に失敗しました。 |
+
+`create AR scene` を再実行すると、先に前のセッションを停止します。ブロックで設定する target の状態（`define AR target`、`set AR target ...`）は、カメラの有無や状態に関係なくどの状態でも使えます。
+
+`AR target [TARGET_ID] position [AXIS]` と `AR target [TARGET_ID] rotation [AXIS]` の `AXIS` には `x`、`y`、`z` を指定できます（大文字小文字と前後の空白は無視します）。それ以外の値は `x` 軸を返します。未定義の target は `0` を返します。
+
 ## ランタイム capability
 
 ブロックからではなく記述から AR scene を組み立てる機能拡張は、`Scratch.vm.runtime.turbowarpARCapability` を取得し、`requireVersion(1)` を呼んで、返ったオブジェクトを使えます。ブロックと同じハンドラへ委譲する、freeze された狭い port です。
