@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-ar",
-  "version": "0.10.4",
+  "version": "0.10.5",
   "description": "A TurboWarp extension for camera-source based AR target state.",
   "author": {
     "name": "Hiroya Kubo",
@@ -72,7 +72,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@kubohiroya/turbowarp-camera-source": "^0.26.2",
+    "@kubohiroya/turbowarp-camera-source": "^0.27.0",
     "@kubohiroya/turbowarp-extension-manifest": "^0.11.0",
     "@kubohiroya/vite-plugin-turbowarp-extension": "^1.1.0",
     "@types/node": "^24.13.3",
