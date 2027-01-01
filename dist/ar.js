@@ -3,7 +3,7 @@
 // Description: A TurboWarp extension for camera-source based AR target state.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.10.5
+// Version: 0.10.6
 // Package: @kubohiroya/turbowarp-ar
 // Repository: https://github.com/kubohiroya/turbowarp-ar
 
