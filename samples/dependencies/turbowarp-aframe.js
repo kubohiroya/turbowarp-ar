@@ -3,6 +3,9 @@
 // Description: A TurboWarp extension for declarative A-Frame scene graphs.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Version: 0.14.6
+// Package: @kubohiroya/turbowarp-aframe
+// Repository: https://github.com/kubohiroya/turbowarp-aframe
 
 (function (Scratch) {
   'use strict';
@@ -7148,8 +7151,10 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	exports.fullFormats = {
 		date: fmtDef(date, compareDate),
-		time: fmtDef(time, compareTime),
-		"date-time": fmtDef(date_time, compareDateTime),
+		time: fmtDef(getTime(true), compareTime),
+		"date-time": fmtDef(getDateTime(true), compareDateTime),
+		"iso-time": fmtDef(getTime(), compareIsoTime),
+		"iso-date-time": fmtDef(getDateTime(), compareIsoDateTime),
 		duration: /^P(?!$)((\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?|(\d+W)?)$/,
 		uri,
 		"uri-reference": /^(?:[a-z][a-z0-9+\-.]*:)?(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'"()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})*)*)?(?:\?(?:[a-z0-9\-._~!$&'"()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'"()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i,
@@ -7157,7 +7162,7 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
 		url: /^(?:https?|ftp):\/\/(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z0-9\u{00a1}-\u{ffff}]+-)*[a-z0-9\u{00a1}-\u{ffff}]+)(?:\.(?:[a-z0-9\u{00a1}-\u{ffff}]+-)*[a-z0-9\u{00a1}-\u{ffff}]+)*(?:\.(?:[a-z\u{00a1}-\u{ffff}]{2,})))(?::\d{2,5})?(?:\/[^\s]*)?$/iu,
 		email: /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i,
 		hostname: /^(?=.{1,253}\.?$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[-0-9a-z]{0,61}[0-9a-z])?)*\.?$/i,
-		ipv4: /^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/,
+		ipv4: /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/,
 		ipv6: /^((([0-9a-f]{1,4}:){7}([0-9a-f]{1,4}|:))|(([0-9a-f]{1,4}:){6}(:[0-9a-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9a-f]{1,4}:){5}(((:[0-9a-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9a-f]{1,4}:){4}(((:[0-9a-f]{1,4}){1,3})|((:[0-9a-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){3}(((:[0-9a-f]{1,4}){1,4})|((:[0-9a-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){2}(((:[0-9a-f]{1,4}){1,5})|((:[0-9a-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){1}(((:[0-9a-f]{1,4}){1,6})|((:[0-9a-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9a-f]{1,4}){1,7})|((:[0-9a-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))$/i,
 		regex,
 		uuid: /^(?:urn:uuid:)?[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i,
@@ -7187,8 +7192,10 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.fastFormats = {
 		...exports.fullFormats,
 		date: fmtDef(/^\d\d\d\d-[0-1]\d-[0-3]\d$/, compareDate),
-		time: fmtDef(/^(?:[0-2]\d:[0-5]\d:[0-5]\d|23:59:60)(?:\.\d+)?(?:z|[+-]\d\d(?::?\d\d)?)?$/i, compareTime),
-		"date-time": fmtDef(/^\d\d\d\d-[0-1]\d-[0-3]\d[t\s](?:[0-2]\d:[0-5]\d:[0-5]\d|23:59:60)(?:\.\d+)?(?:z|[+-]\d\d(?::?\d\d)?)$/i, compareDateTime),
+		time: fmtDef(/^(?:[0-2]\d:[0-5]\d:[0-5]\d|23:59:60)(?:\.\d+)?(?:z|[+-]\d\d(?::?\d\d)?)$/i, compareTime),
+		"date-time": fmtDef(/^\d\d\d\d-[0-1]\d-[0-3]\dt(?:[0-2]\d:[0-5]\d:[0-5]\d|23:59:60)(?:\.\d+)?(?:z|[+-]\d\d(?::?\d\d)?)$/i, compareDateTime),
+		"iso-time": fmtDef(/^(?:[0-2]\d:[0-5]\d:[0-5]\d|23:59:60)(?:\.\d+)?(?:z|[+-]\d\d(?::?\d\d)?)?$/i, compareIsoTime),
+		"iso-date-time": fmtDef(/^\d\d\d\d-[0-1]\d-[0-3]\d[t\s](?:[0-2]\d:[0-5]\d:[0-5]\d|23:59:60)(?:\.\d+)?(?:z|[+-]\d\d(?::?\d\d)?)?$/i, compareIsoDateTime),
 		uri: /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/)?[^\s]*$/i,
 		"uri-reference": /^(?:(?:[a-z][a-z0-9+\-.]*:)?\/?\/)?(?:[^\\\s#][^\s#]*)?(?:#[^\\\s]*)?$/i,
 		email: /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i
@@ -7227,33 +7234,59 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
 		if (d1 < d2) return -1;
 		return 0;
 	}
-	var TIME = /^(\d\d):(\d\d):(\d\d)(\.\d+)?(z|[+-]\d\d(?::?\d\d)?)?$/i;
-	function time(str, withTimeZone) {
-		const matches = TIME.exec(str);
-		if (!matches) return false;
-		const hour = +matches[1];
-		const minute = +matches[2];
-		const second = +matches[3];
-		const timeZone = matches[5];
-		return (hour <= 23 && minute <= 59 && second <= 59 || hour === 23 && minute === 59 && second === 60) && (!withTimeZone || timeZone !== "");
+	var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
+	function getTime(strictTimeZone) {
+		return function time(str) {
+			const matches = TIME.exec(str);
+			if (!matches) return false;
+			const hr = +matches[1];
+			const min = +matches[2];
+			const sec = +matches[3];
+			const tz = matches[4];
+			const tzSign = matches[5] === "-" ? -1 : 1;
+			const tzH = +(matches[6] || 0);
+			const tzM = +(matches[7] || 0);
+			if (tzH > 23 || tzM > 59 || strictTimeZone && !tz) return false;
+			if (hr <= 23 && min <= 59 && sec < 60) return true;
+			const utcMin = min - tzM * tzSign;
+			const utcHr = hr - tzH * tzSign - (utcMin < 0 ? 1 : 0);
+			return (utcHr === 23 || utcHr === -1) && (utcMin === 59 || utcMin === -1) && sec < 61;
+		};
 	}
-	function compareTime(t1, t2) {
+	function compareTime(s1, s2) {
+		if (!(s1 && s2)) return void 0;
+		const t1 = (/* @__PURE__ */ new Date("2020-01-01T" + s1)).valueOf();
+		const t2 = (/* @__PURE__ */ new Date("2020-01-01T" + s2)).valueOf();
+		if (!(t1 && t2)) return void 0;
+		return t1 - t2;
+	}
+	function compareIsoTime(t1, t2) {
 		if (!(t1 && t2)) return void 0;
 		const a1 = TIME.exec(t1);
 		const a2 = TIME.exec(t2);
 		if (!(a1 && a2)) return void 0;
-		t1 = a1[1] + a1[2] + a1[3] + (a1[4] || "");
-		t2 = a2[1] + a2[2] + a2[3] + (a2[4] || "");
+		t1 = a1[1] + a1[2] + a1[3];
+		t2 = a2[1] + a2[2] + a2[3];
 		if (t1 > t2) return 1;
 		if (t1 < t2) return -1;
 		return 0;
 	}
 	var DATE_TIME_SEPARATOR = /t|\s/i;
-	function date_time(str) {
-		const dateTime = str.split(DATE_TIME_SEPARATOR);
-		return dateTime.length === 2 && date(dateTime[0]) && time(dateTime[1], true);
+	function getDateTime(strictTimeZone) {
+		const time = getTime(strictTimeZone);
+		return function date_time(str) {
+			const dateTime = str.split(DATE_TIME_SEPARATOR);
+			return dateTime.length === 2 && date(dateTime[0]) && time(dateTime[1]);
+		};
 	}
 	function compareDateTime(dt1, dt2) {
+		if (!(dt1 && dt2)) return void 0;
+		const d1 = new Date(dt1).valueOf();
+		const d2 = new Date(dt2).valueOf();
+		if (!(d1 && d2)) return void 0;
+		return d1 - d2;
+	}
+	function compareIsoDateTime(dt1, dt2) {
 		if (!(dt1 && dt2)) return void 0;
 		const [d1, t1] = dt1.split(DATE_TIME_SEPARATOR);
 		const [d2, t2] = dt2.split(DATE_TIME_SEPARATOR);
@@ -7327,8 +7360,8 @@ var require_limit = /* @__PURE__ */ __commonJSMin(((exports) => {
 		schemaType: "string",
 		$data: true,
 		error: {
-			message: ({ keyword, schemaCode }) => codegen_1.str`should be ${KWDs[keyword].okStr} ${schemaCode}`,
-			params: ({ keyword, schemaCode }) => codegen_1._`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
+			message: ({ keyword, schemaCode }) => (0, codegen_1.str)`should be ${KWDs[keyword].okStr} ${schemaCode}`,
+			params: ({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
 		},
 		code(cxt) {
 			const { gen, data, schemaCode, keyword, it } = cxt;
@@ -7342,8 +7375,8 @@ var require_limit = /* @__PURE__ */ __commonJSMin(((exports) => {
 					ref: self.formats,
 					code: opts.code.formats
 				});
-				const fmt = gen.const("fmt", codegen_1._`${fmts}[${fCxt.schemaCode}]`);
-				cxt.fail$data(codegen_1.or(codegen_1._`typeof ${fmt} != "object"`, codegen_1._`${fmt} instanceof RegExp`, codegen_1._`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
+				const fmt = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
+				cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt} != "object"`, (0, codegen_1._)`${fmt} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
 			}
 			function validateFormat() {
 				const format = fCxt.schema;
@@ -7353,12 +7386,12 @@ var require_limit = /* @__PURE__ */ __commonJSMin(((exports) => {
 				const fmt = gen.scopeValue("formats", {
 					key: format,
 					ref: fmtDef,
-					code: opts.code.formats ? codegen_1._`${opts.code.formats}${codegen_1.getProperty(format)}` : void 0
+					code: opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(format)}` : void 0
 				});
 				cxt.fail$data(compareCode(fmt));
 			}
 			function compareCode(fmt) {
-				return codegen_1._`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+				return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
 			}
 		},
 		dependencies: ["format"]
@@ -7383,7 +7416,7 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		}
 		const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
 		addFormats(ajv, opts.formats || formats_1.formatNames, formats, exportName);
-		if (opts.keywords) limit_1.default(ajv);
+		if (opts.keywords) (0, limit_1.default)(ajv);
 		return ajv;
 	};
 	formatsPlugin.get = (name, mode = "full") => {
@@ -7394,7 +7427,7 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	function addFormats(ajv, list, fs, exportName) {
 		var _a;
 		var _b;
-		(_a = (_b = ajv.opts.code).formats) !== null && _a !== void 0 || (_b.formats = codegen_1._`require("ajv-formats/dist/formats").${exportName}`);
+		(_a = (_b = ajv.opts.code).formats) !== null && _a !== void 0 || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
 		for (const f of list) ajv.addFormat(f, fs[f]);
 	}
 	module.exports = exports = formatsPlugin;
@@ -7418,16 +7451,10 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var isQueryFragmentCharacter = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=:@/?]$/u);
 	/** @type {(value: string) => boolean} */
 	var isUserinfoCharacter = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=:]$/u);
-	var BYTE_HEX = new Array(256);
-	{
-		const HEX_DIGITS = "0123456789ABCDEF";
-		for (let i = 0; i < 256; i++) BYTE_HEX[i] = "%" + HEX_DIGITS[i >> 4] + HEX_DIGITS[i & 15];
-	}
-	function percentEncodeNonAscii(cp) {
-		if (cp < 2048) return BYTE_HEX[192 | cp >> 6] + BYTE_HEX[128 | cp & 63];
-		if (cp < 65536) return BYTE_HEX[224 | cp >> 12] + BYTE_HEX[128 | cp >> 6 & 63] + BYTE_HEX[128 | cp & 63];
-		return BYTE_HEX[240 | cp >> 18] + BYTE_HEX[128 | cp >> 12 & 63] + BYTE_HEX[128 | cp >> 6 & 63] + BYTE_HEX[128 | cp & 63];
-	}
+	/** @type {(value: string) => boolean} */
+	var isRegNameCharacter = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=]$/u);
+	/** @type {(value: string) => boolean} */
+	var isLiteralRegName = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=]*$/u);
 	/**
 	* @param {Array<string>} input
 	* @returns {string}
@@ -7461,6 +7488,27 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @returns {boolean}
 	*/
 	var nonSimpleDomain = RegExp.prototype.test.bind(/[^!"$&'()*+,\-.;=_`a-z{}~]/u);
+	/** @type {(value: string) => boolean} */
+	var nonSimpleDomainChars = RegExp.prototype.test.bind(/[^\d!"$&'()*+,\-.;=_`a-z{}~]/u);
+	/** @type {(value: string) => boolean} */
+	var numericLastLabel = RegExp.prototype.test.bind(/(?:^|\.)\d+$/u);
+	/**
+	* True when `new URL('http://' + domain).hostname` may differ from `domain`,
+	* i.e. when the caller must fall back to the WHATWG parser.
+	*
+	* Same purpose as `nonSimpleDomain`, but digits are allowed: for this character
+	* set `hostname` is the identity, *except* that an all-numeric final label is
+	* read as IPv4 shorthand ("1.2.3" -> "1.2.0.3", "127.1" -> "127.0.0.1",
+	* "a.b.1" throws), which is why `nonSimpleDomain` excludes digits outright.
+	* Rejecting that one shape lets the common `mail2.example.org` case stay on the
+	* fast path.
+	*
+	* @param {string} domain - must already be lowercased
+	* @returns {boolean}
+	*/
+	function nonSimpleMailtoDomain(domain) {
+		return nonSimpleDomainChars(domain) || numericLastLabel(domain);
+	}
 	/**
 	* @param {string} zone
 	* @returns {boolean}
@@ -7647,7 +7695,7 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 						continue;
 					}
 				} else if (input[0] === "/") {
-					if (input[1] === "." || input[1] === "/") {
+					if (input[1] === ".") {
 						output.push("/");
 						break;
 					}
@@ -7726,28 +7774,30 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return output.join("/");
 	}
 	/**
-	* Re-escape RFC 3986 gen-delims that must not appear literally in the host.
-	* After the URI regex parses, these characters cannot be literal in the host
-	* field, so any that appear after decoding came from percent-encoding and
-	* must be restored to prevent authority structure changes.
+	* Encodes a host according to the RFC 3986 host grammar. Valid IP literals
+	* have already been checked by `normalizeIPv6`, so their address separators
+	* remain literal. Every other host is a reg-name and may contain only
+	* unreserved characters, sub-delimiters, and valid percent escapes.
 	*
 	* @param {string} host
-	* @param {boolean} isIP - true for IPv4/IPv6 hosts (skip colon re-escaping)
+	* @param {boolean} isIP - true for a validated IPv4/IPv6 host
+	* @param {boolean} [allowNonAscii=false] - preserve non-ASCII IRI characters
 	* @returns {string}
 	*/
-	var HOST_DELIMS = {
+	var IP_HOST_DELIMS = {
 		"@": "%40",
 		"/": "%2F",
 		"?": "%3F",
-		"#": "%23",
-		":": "%3A"
+		"#": "%23"
 	};
-	var HOST_DELIM_RE = /[@/?#:]/g;
-	var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
-	function reescapeHostDelimiters(host, isIP) {
-		const re = isIP ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
-		re.lastIndex = 0;
-		return host.replace(re, (ch) => HOST_DELIMS[ch]);
+	var IP_HOST_DELIM_RE = /[@/?#]/g;
+	function encodeHost(host, isIP, allowNonAscii = false) {
+		if (!isIP) {
+			if (isLiteralRegName(host)) return host;
+			return encodeComponent(host, isRegNameCharacter, allowNonAscii);
+		}
+		IP_HOST_DELIM_RE.lastIndex = 0;
+		return host.replace(IP_HOST_DELIM_RE, (ch) => IP_HOST_DELIMS[ch]);
 	}
 	/**
 	* Normalizes percent escapes and optionally decodes only unreserved ASCII bytes.
@@ -7775,6 +7825,34 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			output += input[i];
 		}
 		return output;
+	}
+	/** Pre-built `%XX` strings for every byte. Avoids per-call hex math/concat. */
+	var BYTE_HEX = new Array(256);
+	{
+		const HEX_DIGITS = "0123456789ABCDEF";
+		for (let i = 0; i < 256; i++) BYTE_HEX[i] = "%" + HEX_DIGITS[i >> 4] + HEX_DIGITS[i & 15];
+	}
+	/**
+	* Mirrors the pass-through set of the deprecated `escape()` global:
+	* `A-Z a-z 0-9 * + - . / @ _`. Keeps drop-in semantics for ASCII input.
+	*
+	* @param {number} cp
+	* @returns {boolean}
+	*/
+	function isEscapeSafe(cp) {
+		return cp >= 48 && cp <= 57 || cp >= 65 && cp <= 90 || cp >= 97 && cp <= 122 || cp === 42 || cp === 43 || cp === 45 || cp === 46 || cp === 47 || cp === 64 || cp === 95;
+	}
+	/**
+	* RFC 3986 percent-encode a non-ASCII Unicode code point as UTF-8 bytes.
+	* Caller handles the ASCII branch inline for speed.
+	*
+	* @param {number} cp - Unicode code point (>= 0x80, <= 0x10FFFF)
+	* @returns {string}
+	*/
+	function percentEncodeNonAscii(cp) {
+		if (cp < 2048) return BYTE_HEX[192 | cp >> 6] + BYTE_HEX[128 | cp & 63];
+		if (cp < 65536) return BYTE_HEX[224 | cp >> 12] + BYTE_HEX[128 | cp >> 6 & 63] + BYTE_HEX[128 | cp & 63];
+		return BYTE_HEX[240 | cp >> 18] + BYTE_HEX[128 | cp >> 12 & 63] + BYTE_HEX[128 | cp >> 6 & 63] + BYTE_HEX[128 | cp & 63];
 	}
 	/**
 	* Normalizes path data without turning reserved escapes into live path syntax.
@@ -7856,74 +7934,6 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return output;
 	}
 	/**
-	* Percent-encodes a URI component using its RFC 3986 literal character set.
-	* Existing valid escapes are preserved and normalized to uppercase hex.
-	*
-	* @param {string} input
-	* @param {(value: string) => boolean} isAllowed
-	* @returns {string}
-	*/
-	function encodeComponent(input, isAllowed) {
-		let output = "";
-		for (let i = 0; i < input.length; i++) {
-			const ch = input[i];
-			if (ch === "%" && i + 2 < input.length) {
-				const hex = input.slice(i + 1, i + 3);
-				if (isHexPair(hex)) {
-					output += "%" + hex.toUpperCase();
-					i += 2;
-					continue;
-				}
-			}
-			if (isAllowed(ch)) output += ch;
-			else {
-				const code = input.charCodeAt(i);
-				if (code < 128) output += BYTE_HEX[code];
-				else if (code < 55296 || code > 57343) output += percentEncodeNonAscii(code);
-				else if (code <= 56319 && i + 1 < input.length) {
-					const low = input.charCodeAt(i + 1);
-					if (low >= 56320 && low <= 57343) {
-						output += percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
-						i++;
-					} else output += percentEncodeNonAscii(65533);
-				} else output += percentEncodeNonAscii(65533);
-			}
-		}
-		return output;
-	}
-	/**
-	* Encodes userinfo while preserving its RFC 3986 §3.2.1 literal characters.
-	* In particular, authority delimiters such as `@`, `/`, `?`, and `#` are data.
-	*
-	* @param {string} input
-	* @returns {string}
-	*/
-	function encodeUserinfo(input) {
-		return encodeComponent(input, isUserinfoCharacter);
-	}
-	/**
-	* Encodes query data using the RFC 3986 §3.4 grammar. A literal `#` must be
-	* escaped because it would otherwise begin the fragment component.
-	*
-	* @param {string} input
-	* @returns {string}
-	*/
-	function encodeQuery(input) {
-		return encodeComponent(input, isQueryFragmentCharacter);
-	}
-	/**
-	* Encodes fragment data using the RFC 3986 §3.5 grammar.
-	*
-	* @param {string} input
-	* @returns {string}
-	*/
-	function encodeFragment(input) {
-		return encodeComponent(input, isQueryFragmentCharacter);
-	}
-	function isEscapeSafe(cp) {
-		return cp >= 48 && cp <= 57 || cp >= 65 && cp <= 90 || cp >= 97 && cp <= 122 || cp === 42 || cp === 43 || cp === 45 || cp === 46 || cp === 47 || cp === 64 || cp === 95;
-	}
-	/**
 	* Normalizes the percent-encoding of a query or fragment component.
 	*
 	* Like `normalizePathEncoding`, but uses the query/fragment character set
@@ -7965,6 +7975,72 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return output;
 	}
 	/**
+	* Percent-encodes a URI component using its RFC 3986 literal character set.
+	* Existing valid escapes are preserved and normalized to uppercase hex.
+	*
+	* @param {string} input
+	* @param {(value: string) => boolean} isAllowed
+	* @param {boolean} [allowNonAscii=false]
+	* @returns {string}
+	*/
+	function encodeComponent(input, isAllowed, allowNonAscii = false) {
+		let output = "";
+		for (let i = 0; i < input.length; i++) {
+			const ch = input[i];
+			if (ch === "%" && i + 2 < input.length) {
+				const hex = input.slice(i + 1, i + 3);
+				if (isHexPair(hex)) {
+					output += "%" + hex.toUpperCase();
+					i += 2;
+					continue;
+				}
+			}
+			if (isAllowed(ch)) output += ch;
+			else {
+				const code = input.charCodeAt(i);
+				if (code < 128) output += BYTE_HEX[code];
+				else if (code < 55296 || code > 57343) output += allowNonAscii ? ch : percentEncodeNonAscii(code);
+				else if (code <= 56319 && i + 1 < input.length) {
+					const low = input.charCodeAt(i + 1);
+					if (low >= 56320 && low <= 57343) {
+						output += allowNonAscii ? ch + input[i + 1] : percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+						i++;
+					} else output += allowNonAscii ? "�" : percentEncodeNonAscii(65533);
+				} else output += allowNonAscii ? "�" : percentEncodeNonAscii(65533);
+			}
+		}
+		return output;
+	}
+	/**
+	* Encodes userinfo while preserving its RFC 3986 §3.2.1 literal characters.
+	* In particular, authority delimiters such as `@`, `/`, `?`, and `#` are data.
+	*
+	* @param {string} input
+	* @returns {string}
+	*/
+	function encodeUserinfo(input) {
+		return encodeComponent(input, isUserinfoCharacter);
+	}
+	/**
+	* Encodes query data using the RFC 3986 §3.4 grammar. A literal `#` must be
+	* escaped because it would otherwise begin the fragment component.
+	*
+	* @param {string} input
+	* @returns {string}
+	*/
+	function encodeQuery(input) {
+		return encodeComponent(input, isQueryFragmentCharacter);
+	}
+	/**
+	* Encodes fragment data using the RFC 3986 §3.5 grammar.
+	*
+	* @param {string} input
+	* @returns {string}
+	*/
+	function encodeFragment(input) {
+		return encodeComponent(input, isQueryFragmentCharacter);
+	}
+	/**
 	* Escapes a component while preserving existing valid percent escapes.
 	*
 	* @param {string} input
@@ -7973,7 +8049,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	function escapePreservingEscapes(input) {
 		let output = "";
 		for (let i = 0; i < input.length; i++) {
-			if (input[i] === "%" && i + 2 < input.length) {
+			const ch = input[i];
+			if (ch === "%" && i + 2 < input.length) {
 				const hex = input.slice(i + 1, i + 3);
 				if (isHexPair(hex)) {
 					output += "%" + hex.toUpperCase();
@@ -7981,15 +8058,47 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					continue;
 				}
 			}
-			output += escape(input[i]);
+			const code = input.charCodeAt(i);
+			if (code < 128) output += isEscapeSafe(code) ? ch : BYTE_HEX[code];
+			else if (code < 55296 || code > 57343) output += percentEncodeNonAscii(code);
+			else if (code <= 56319 && i + 1 < input.length) {
+				const low = input.charCodeAt(i + 1);
+				if (low >= 56320 && low <= 57343) {
+					output += percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+					i++;
+				} else output += percentEncodeNonAscii(65533);
+			} else output += percentEncodeNonAscii(65533);
 		}
 		return output;
 	}
 	/**
+	* Rebuilds the bracketed form of a zoned IPv6 authority from the current
+	* `component.host` and its zone identifier (`component.ipv6Zone`), but only
+	* when they are consistent and describe a real zoned IPv6 literal that
+	* normalizes back to `component.host`. This validates the zone on use, so a
+	* caller-supplied `ipv6Zone` that does not match the host (or a host
+	* reassigned after `parse`) is never trusted and recomposition falls back to
+	* the normal path.
+	*
 	* @param {import('../types/index').URIComponent} component
 	* @returns {string|undefined}
 	*/
-	function recomposeAuthority(component) {
+	function recomposeZonedIPv6Host(component) {
+		const zone = component.ipv6Zone;
+		if (zone === void 0) return void 0;
+		const host = component.host;
+		const separator = host.indexOf("%");
+		if (separator === -1) return void 0;
+		const escaped = host.slice(0, separator) + "%25" + zone;
+		const derived = normalizeIPv6("[" + escaped + "]");
+		if (derived.isIPV6 === true && derived.host === host) return "[" + escaped + "]";
+	}
+	/**
+	* @param {import('../types/index').URIComponent} component
+	* @param {boolean} [allowNonAscii=false] - preserve non-ASCII IRI characters
+	* @returns {string|undefined}
+	*/
+	function recomposeAuthority(component, allowNonAscii = false) {
 		const uriTokens = [];
 		if (component.userinfo !== void 0) {
 			uriTokens.push(encodeUserinfo(component.userinfo));
@@ -7998,13 +8107,17 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		if (component.host !== void 0) {
 			let host = component.host;
 			if (!isIPv4(host)) {
-				let ipV6res = normalizeIPv6(host);
-				if (ipV6res.isIPV6 !== true && ipV6res.isIPVFuture !== true) {
-					host = normalizePercentEncoding(host, true);
-					ipV6res = normalizeIPv6(host);
+				const zonedHost = recomposeZonedIPv6Host(component);
+				if (zonedHost !== void 0) host = zonedHost;
+				else {
+					let ipV6res = normalizeIPv6(host);
+					if (ipV6res.isIPV6 !== true && ipV6res.isIPVFuture !== true) {
+						host = normalizePercentEncoding(host, true);
+						ipV6res = normalizeIPv6(host);
+					}
+					if (ipV6res.isIPV6 === true || ipV6res.isIPVFuture === true) host = `[${ipV6res.escapedHost}]`;
+					else host = encodeHost(host, false, allowNonAscii);
 				}
-				if (ipV6res.isIPV6 === true || ipV6res.isIPVFuture === true) host = `[${ipV6res.escapedHost}]`;
-				else host = reescapeHostDelimiters(host, false);
 			}
 			uriTokens.push(host);
 		}
@@ -8017,9 +8130,12 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return uriTokens.length ? uriTokens.join("") : void 0;
 	}
 	module.exports = {
+		BYTE_HEX,
+		percentEncodeNonAscii,
 		nonSimpleDomain,
+		nonSimpleMailtoDomain,
 		recomposeAuthority,
-		reescapeHostDelimiters,
+		encodeHost,
 		normalizePercentEncoding,
 		normalizePathEncoding,
 		serializePathEncoding,
@@ -8037,7 +8153,7 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	};
 }));
 var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	var { isUUID } = require_utils();
+	var { isUUID, BYTE_HEX, percentEncodeNonAscii, nonSimpleMailtoDomain } = require_utils();
 	var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
 	var supportedSchemeNames = [
 		"http",
@@ -8045,7 +8161,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"ws",
 		"wss",
 		"urn",
-		"urn:uuid"
+		"urn:uuid",
+		"mailto"
 	];
 	/** @typedef {supportedSchemeNames[number]} SchemeName */
 	/**
@@ -8180,27 +8297,333 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		parse: wsParse,
 		serialize: wsSerialize
 	};
+	var wss = {
+		scheme: "wss",
+		domainHost: ws.domainHost,
+		parse: ws.parse,
+		serialize: ws.serialize
+	};
+	var urn = {
+		scheme: "urn",
+		parse: urnParse,
+		serialize: urnSerialize,
+		skipNormalize: true,
+		absolutePath: true
+	};
+	var urnuuid = {
+		scheme: "urn:uuid",
+		parse: urnuuidParse,
+		serialize: urnuuidSerialize,
+		skipNormalize: true
+	};
+	/**
+	* Allow-sets for `encodeWithAllow`, each a `{ all, table, allowNonAscii }`
+	* descriptor built by `allowSet`:
+	*
+	* - `LOCAL_PART` is the intersection of upstream uri-js's VCHAR and
+	*   NOT_PATH_NOSCHEME, minus ",": the serializer joins recipients with "," and
+	*   `mailtoParse` splits the path on it, so a comma left literal inside a local
+	*   part would silently become a recipient delimiter.
+	* - `HFNAME` is the qchar allow-set used for header names/values.
+	* - `DTEXT` is RFC 6068 dtext-no-obs restricted to characters that are also
+	*   safe in a URI path; `DTEXT_IRI` additionally permits non-ASCII for
+	*   `unicodeSupport`.
+	*/
+	var LOCAL_PART_ALLOWED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$'()*+=";
+	var HFNAME_ALLOWED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$'()*+,;:@";
+	var DTEXT_ALLOWED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$'()*+;:";
+	/**
+	* @typedef {Object} AllowSet
+	* @property {RegExp} all - matches a whole string needing no encoding at all.
+	* @property {Uint8Array} table - per-ASCII-code allow lookup for the slow path.
+	* @property {boolean} allowNonAscii - pass non-ASCII code points through (IRI).
+	*/
+	/**
+	* `all` deliberately excludes "%" and (for the IRI variant) surrogates, so any
+	* input needing escape normalization or surrogate repair falls to the slow path.
+	*
+	* @param {string} chars
+	* @param {boolean} [allowNonAscii=false]
+	* @returns {AllowSet}
+	*/
+	function allowSet(chars, allowNonAscii = false) {
+		const table = /* @__PURE__ */ new Uint8Array(128);
+		for (let i = 0; i < chars.length; i++) table[chars.charCodeAt(i)] = 1;
+		const escaped = chars.replace(/[\\\]^-]/gu, "\\$&");
+		const cls = allowNonAscii ? `[${escaped}]|[^\\0-\\x7F\\uD800-\\uDFFF]` : `[${escaped}]`;
+		return {
+			all: new RegExp(`^(?:${cls})*$`, "u"),
+			table,
+			allowNonAscii
+		};
+	}
+	var LOCAL_PART = allowSet(LOCAL_PART_ALLOWED);
+	var HFNAME = allowSet(HFNAME_ALLOWED);
+	var DTEXT = allowSet(DTEXT_ALLOWED);
+	var DTEXT_IRI = allowSet(DTEXT_ALLOWED, true);
+	var HEX_PAIR = /^[\da-f]{2}$/iu;
+	var MAILTO_DOMAIN_LITERAL = /^\[[\x21-\x5A\x5E-\x7E]*\]$/u;
+	var MAILTO_DOMAIN_ERROR = "URI mailto has an invalid recipient domain.";
+	var MAILTO_AUTHORITY_ERROR = "URI mailto must not have an authority component.";
+	var HAS_SURROGATE = /[\uD800-\uDFFF]/u;
+	/**
+	* @param {string} str
+	* @returns {string}
+	*/
+	function decodeHex(str) {
+		if (typeof str !== "string" || str.indexOf("%") === -1) return str;
+		try {
+			return decodeURIComponent(str);
+		} catch {
+			return str;
+		}
+	}
+	/**
+	* Replaces lone surrogates with U+FFFD, leaving valid pairs intact. Only called
+	* when `HAS_SURROGATE` matched, so the scan cost is not on the common path.
+	* (`String.prototype.toWellFormed` would do this natively but is Node 20+.)
+	*
+	* @param {string} input
+	* @returns {string}
+	*/
+	function replaceLoneSurrogates(input) {
+		let result = "";
+		for (let i = 0; i < input.length; i++) {
+			const code = input.charCodeAt(i);
+			if (code >= 55296 && code <= 56319 && i + 1 < input.length) {
+				const low = input.charCodeAt(i + 1);
+				if (low >= 56320 && low <= 57343) {
+					result += input[i] + input[i + 1];
+					i++;
+					continue;
+				}
+			}
+			result += code >= 55296 && code <= 57343 ? "�" : input[i];
+		}
+		return result;
+	}
+	/**
+	* Percent-encodes everything outside `set`, preserving existing valid escapes
+	* (uppercased) and repairing lone surrogates.
+	*
+	* ASCII uses `BYTE_HEX` rather than `encodeURIComponent`. That is equivalent
+	* only because every character `encodeURIComponent` leaves unescaped
+	* (`A-Za-z0-9-_.!~*'()`) is present in all of the allow-sets above, so no such
+	* character ever reaches the encode branch. Re-check if a set is narrowed.
+	*
+	* @param {string} input
+	* @param {AllowSet} set
+	* @returns {string}
+	*/
+	function encodeWithAllow(input, set) {
+		if (set.all.test(input)) return input;
+		const table = set.table;
+		let result = "";
+		for (let i = 0; i < input.length; i++) {
+			const code = input.charCodeAt(i);
+			if (code < 128) {
+				if (table[code] === 1) result += input[i];
+				else if (code === 37 && i + 2 < input.length && HEX_PAIR.test(input.slice(i + 1, i + 3))) {
+					result += "%" + input.slice(i + 1, i + 3).toUpperCase();
+					i += 2;
+				} else result += BYTE_HEX[code];
+				continue;
+			}
+			if (code < 55296 || code > 57343) {
+				result += set.allowNonAscii ? input[i] : percentEncodeNonAscii(code);
+				continue;
+			}
+			if (code <= 56319 && i + 1 < input.length) {
+				const low = input.charCodeAt(i + 1);
+				if (low >= 56320 && low <= 57343) {
+					result += set.allowNonAscii ? input[i] + input[i + 1] : percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+					i++;
+					continue;
+				}
+			}
+			result += set.allowNonAscii ? "�" : percentEncodeNonAscii(65533);
+		}
+		return result;
+	}
+	/**
+	* @param {string} domain
+	* @param {import('../types/index').Options} [options]
+	* @param {{error?:string}} [component]
+	* @returns {string}
+	*/
+	function mailtoNormalizeDomain(domain, options, component) {
+		const normalizedDomain = String(domain).toLowerCase();
+		if (MAILTO_DOMAIN_LITERAL.test(normalizedDomain)) return normalizedDomain;
+		if (normalizedDomain !== "" && !nonSimpleMailtoDomain(normalizedDomain)) return normalizedDomain;
+		try {
+			const parsedDomain = new URL("http://" + normalizedDomain);
+			if (parsedDomain.username || parsedDomain.password || parsedDomain.port || parsedDomain.pathname !== "/" || parsedDomain.search || parsedDomain.hash || !parsedDomain.hostname) throw new Error(MAILTO_DOMAIN_ERROR);
+			return options && options.unicodeSupport ? normalizedDomain : parsedDomain.hostname;
+		} catch {
+			if (component) component.error = component.error || MAILTO_DOMAIN_ERROR;
+			return normalizedDomain;
+		}
+	}
+	/**
+	* Percent-encodes everything in a recipient domain that is not `dtext-no-obs`
+	* (RFC 6068). Serialize-only: `mailtoNormalizeDomain` returns the domain
+	* verbatim when validation fails, and `MAILTO_DOMAIN_LITERAL` accepts the full
+	* RFC 5321 dcontent range (which includes "?", "#", "&" and "/"), so without
+	* this an attacker-supplied recipient could inject header fields or a fragment
+	* into the serialized URI. `mailtoParse` deliberately reports the raw domain
+	* instead, so it must not use this.
+	* @param {string} domain
+	* @param {import('../types/index').Options} [options]
+	* @returns {string}
+	*/
+	function mailtoEncodeDomain(domain, options) {
+		const set = options && options.unicodeSupport ? DTEXT_IRI : DTEXT;
+		if (domain.length > 1 && domain[0] === "[" && domain[domain.length - 1] === "]") return "[" + encodeWithAllow(domain.slice(1, -1), set) + "]";
+		return encodeWithAllow(domain, set);
+	}
+	/**
+	* @param {import('../types/index').URIComponent} component
+	* @param {import('../types/index').Options} options
+	* @returns {import('../types/index').URIComponent}
+	*/
+	function mailtoParse(component, options) {
+		const mailtoComponent = component;
+		let rawPath = mailtoComponent.path;
+		let rawQuery = mailtoComponent.query;
+		if (rawPath && HAS_SURROGATE.test(rawPath)) rawPath = replaceLoneSurrogates(rawPath);
+		if (rawQuery && HAS_SURROGATE.test(rawQuery)) rawQuery = replaceLoneSurrogates(rawQuery);
+		const to = rawPath ? rawPath.indexOf(",") === -1 ? [rawPath] : rawPath.split(",") : [];
+		mailtoComponent.path = void 0;
+		if (rawQuery) {
+			/** @type {Record<string,string>|null} */
+			let headers = null;
+			let start = 0;
+			while (start <= rawQuery.length) {
+				let end = rawQuery.indexOf("&", start);
+				if (end === -1) end = rawQuery.length;
+				const token = rawQuery.slice(start, end);
+				start = end + 1;
+				const eqIdx = token.indexOf("=");
+				if (eqIdx !== token.lastIndexOf("=")) {
+					mailtoComponent.error = mailtoComponent.error || "URI mailto has malformed header fields.";
+					continue;
+				}
+				const name = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
+				const normalizedName = name.toLowerCase();
+				const value = eqIdx === -1 ? "" : token.slice(eqIdx + 1);
+				if (normalizedName === "to") {
+					const addrs = value.split(",");
+					for (let j = 0; j < addrs.length; j++) to.push(addrs[j]);
+					continue;
+				}
+				if (normalizedName === "subject") {
+					mailtoComponent.subject = decodeHex(value);
+					continue;
+				}
+				if (normalizedName === "body") {
+					mailtoComponent.body = decodeHex(value);
+					continue;
+				}
+				if (headers === null) headers = Object.create(null);
+				headers[name] = decodeHex(value);
+			}
+			if (headers !== null) mailtoComponent.headers = headers;
+		}
+		mailtoComponent.query = void 0;
+		if (to.length > 0 && (mailtoComponent.userinfo !== void 0 || mailtoComponent.host !== void 0 || mailtoComponent.port !== void 0)) {
+			mailtoComponent.userinfo = void 0;
+			mailtoComponent.host = void 0;
+			mailtoComponent.port = void 0;
+			mailtoComponent.error = mailtoComponent.error || MAILTO_AUTHORITY_ERROR;
+		}
+		for (let i = 0; i < to.length; i++) {
+			const rawAddr = to[i];
+			const atIdx = rawAddr.lastIndexOf("@");
+			if (atIdx < 0) {
+				mailtoComponent.error = mailtoComponent.error || MAILTO_DOMAIN_ERROR;
+				to[i] = decodeHex(rawAddr);
+				continue;
+			}
+			const local = decodeHex(rawAddr.slice(0, atIdx));
+			const domain = mailtoNormalizeDomain(decodeHex(rawAddr.slice(atIdx + 1)), options, mailtoComponent);
+			to[i] = local + "@" + domain;
+		}
+		if (to.length) mailtoComponent.to = to;
+		return mailtoComponent;
+	}
+	/**
+	* Encodes a decoded mailto header name. Unlike `encodeWithAllow`, a percent
+	* sign is always data here, even when followed by two hex digits. Preserving
+	* such a sequence as an existing escape would decode the name again on the
+	* next parse and could turn a generic header into `to`, `subject`, or `body`.
+	* @param {string} name
+	* @returns {string}
+	*/
+	function mailtoEncodeHeaderName(name) {
+		return encodeWithAllow(name.replace(/%/gu, "%25"), HFNAME);
+	}
+	/**
+	* @param {import('../types/index').URIComponent} component
+	* @param {import('../types/index').Options} options
+	* @returns {import('../types/index').URIComponent}
+	*/
+	function mailtoSerialize(component, options) {
+		const mailtoComponent = component;
+		const to = Array.isArray(mailtoComponent.to) ? mailtoComponent.to.slice() : [];
+		const sourceHeaders = mailtoComponent.headers && typeof mailtoComponent.headers === "object" ? Object.assign(Object.create(null), mailtoComponent.headers) : Object.create(null);
+		const headers = Object.create(null);
+		for (const name in sourceHeaders) {
+			const normalizedName = name.toLowerCase();
+			if (normalizedName === "to") {
+				const addrs = String(sourceHeaders[name]).split(",");
+				for (let i = 0; i < addrs.length; i++) to.push(addrs[i]);
+			} else if (normalizedName === "subject" || normalizedName === "body") headers[normalizedName] = sourceHeaders[name];
+			else headers[name] = sourceHeaders[name];
+		}
+		if (mailtoComponent.subject !== void 0) headers.subject = mailtoComponent.subject;
+		if (mailtoComponent.body !== void 0) headers.body = mailtoComponent.body;
+		mailtoComponent.headers = headers;
+		if (to.length) {
+			mailtoComponent.userinfo = void 0;
+			mailtoComponent.host = void 0;
+			mailtoComponent.port = void 0;
+			for (let i = 0; i < to.length; i++) {
+				const addr = String(to[i]);
+				const atIdx = addr.lastIndexOf("@");
+				const rawLocal = atIdx >= 0 ? addr.slice(0, atIdx) : addr;
+				const rawDomain = atIdx >= 0 ? addr.slice(atIdx + 1) : "";
+				const local = encodeWithAllow(rawLocal, LOCAL_PART);
+				const normalizedDomain = mailtoNormalizeDomain(decodeHex(rawDomain), options);
+				to[i] = local + "@" + mailtoEncodeDomain(normalizedDomain, options);
+			}
+			mailtoComponent.path = to.join(",");
+			options.skipEscape = true;
+		} else mailtoComponent.path = void 0;
+		let query = "";
+		let count = 0;
+		for (const name in headers) {
+			if (count++ !== 0) query += "&";
+			query += mailtoEncodeHeaderName(name) + "=" + encodeWithAllow(String(headers[name]), HFNAME);
+		}
+		if (count !== 0) mailtoComponent.query = query;
+		else mailtoComponent.headers = void 0;
+		return mailtoComponent;
+	}
 	var SCHEMES = {
 		http,
 		https,
 		ws,
-		wss: {
-			scheme: "wss",
-			domainHost: ws.domainHost,
-			parse: ws.parse,
-			serialize: ws.serialize
-		},
-		urn: {
-			scheme: "urn",
-			parse: urnParse,
-			serialize: urnSerialize,
-			skipNormalize: true
-		},
-		"urn:uuid": {
-			scheme: "urn:uuid",
-			parse: urnuuidParse,
-			serialize: urnuuidSerialize,
-			skipNormalize: true
+		wss,
+		urn,
+		"urn:uuid": urnuuid,
+		mailto: {
+			scheme: "mailto",
+			parse: mailtoParse,
+			serialize: mailtoSerialize,
+			domainHost: false,
+			unicodeSupport: true,
+			skipNormalize: true,
+			absolutePath: true
 		}
 	};
 	Object.setPrototypeOf(SCHEMES, null);
@@ -8219,7 +8642,7 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	};
 }));
 var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
+	var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, encodeHost, isIPv4, nonSimpleDomain } = require_utils();
 	var { SCHEMES, getSchemeHandler } = require_schemes();
 	var VALID_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*$/u;
 	var MALFORMED_SCHEME_ERROR = "URI scheme is malformed.";
@@ -8257,19 +8680,34 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	*/
 	function resolve(baseURI, relativeURI, options) {
 		const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-		const { parsed: baseParsed, malformedAuthorityOrPort: baseMalformed, malformedPercentEncoding: baseMalformedPercentEncoding, malformedSchemeSpecific: baseMalformedSchemeSpecific, malformedHost: baseMalformedHost, malformedScheme: baseMalformedScheme } = parseWithStatus(baseURI, schemelessOptions);
-		const { parsed: relativeParsed, malformedAuthorityOrPort: relativeMalformed, malformedPercentEncoding: relativeMalformedPercentEncoding, malformedSchemeSpecific: relativeMalformedSchemeSpecific, malformedHost: relativeMalformedHost, malformedScheme: relativeMalformedScheme } = parseWithStatus(relativeURI, schemelessOptions);
-		if (baseMalformed || relativeMalformed || baseMalformedPercentEncoding || relativeMalformedPercentEncoding || baseMalformedSchemeSpecific || relativeMalformedSchemeSpecific || baseMalformedHost || relativeMalformedHost || baseMalformedScheme || relativeMalformedScheme) throw new Error(baseParsed.error || relativeParsed.error || "URI is malformed.");
+		const { parsed: baseParsed, malformedAuthorityOrPort: baseMalformed, malformedReferenceEdge: baseMalformedReferenceEdge, malformedPercentEncoding: baseMalformedPercentEncoding, malformedSchemeSpecific: baseMalformedSchemeSpecific, malformedHost: baseMalformedHost, malformedScheme: baseMalformedScheme } = parseWithStatus(baseURI, schemelessOptions);
+		const { parsed: relativeParsed, malformedAuthorityOrPort: relativeMalformed, malformedReferenceEdge: relativeMalformedReferenceEdge, malformedPercentEncoding: relativeMalformedPercentEncoding, malformedSchemeSpecific: relativeMalformedSchemeSpecific, malformedHost: relativeMalformedHost, malformedScheme: relativeMalformedScheme } = parseWithStatus(relativeURI, schemelessOptions);
+		if (baseMalformed || relativeMalformed || baseMalformedReferenceEdge || relativeMalformedReferenceEdge || baseMalformedPercentEncoding || relativeMalformedPercentEncoding || baseMalformedSchemeSpecific || relativeMalformedSchemeSpecific || baseMalformedHost || relativeMalformedHost || baseMalformedScheme || relativeMalformedScheme) throw new Error(baseParsed.error || relativeParsed.error || "URI is malformed.");
 		const resolved = resolveComponent(baseParsed, relativeParsed, schemelessOptions, true);
 		const resolvedSchemeHandler = getSchemeHandler(options && options.scheme || resolved.scheme);
 		const resolvedHost = resolved.host;
+		if ((resolved.scheme === "http" || resolved.scheme === "https") && !resolvedHost) throw new Error("HTTP URIs must have a host.");
 		const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
 		if (hasForbiddenDomainHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP)) throw new Error(MALFORMED_HOST_ERROR);
 		canonicalizeHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP);
 		const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !/\P{ASCII}/u.test(resolvedHost);
 		if (resolved.error && !encodedASCIIHost) throw new Error(resolved.error);
 		schemelessOptions.skipEscape = true;
+		if (resolvedSchemeHandler && resolvedSchemeHandler.absolutePath) schemelessOptions.absolutePath = true;
 		return serialize(resolved, schemelessOptions);
+	}
+	/**
+	* Copies a host component together with its parse-time zone identifier (if
+	* any), so downstream recomposition does not re-derive an IPv6 zone from the
+	* ambiguous single-"%" component form. The zone is validated on use by
+	* `recomposeAuthority` rather than blindly trusted.
+	*
+	* @param {import('./types/index').URIComponent} target
+	* @param {import('./types/index').URIComponent} source
+	*/
+	function copyHost(target, source) {
+		target.host = source.host;
+		if (source.ipv6Zone !== void 0) target.ipv6Zone = source.ipv6Zone;
 	}
 	/**
 	* @param {import ('./types/index').URIComponent} base
@@ -8289,14 +8727,15 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		if (!options.tolerant && relative.scheme) {
 			target.scheme = relative.scheme;
 			target.userinfo = relative.userinfo;
-			target.host = relative.host;
+			copyHost(target, relative);
 			target.port = relative.port;
-			target.path = removeDotSegments(relative.path || "");
+			const relativeSchemeHandler = getSchemeHandler(relative.scheme);
+			target.path = relativeSchemeHandler && relativeSchemeHandler.absolutePath ? relative.path || "" : removeDotSegments(relative.path || "");
 			target.query = relative.query;
 		} else {
 			if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
 				target.userinfo = relative.userinfo;
-				target.host = relative.host;
+				copyHost(target, relative);
 				target.port = relative.port;
 				target.path = removeDotSegments(relative.path || "");
 				target.query = relative.query;
@@ -8317,7 +8756,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					target.query = relative.query;
 				}
 				target.userinfo = base.userinfo;
-				target.host = base.host;
+				copyHost(target, base);
 				target.port = base.port;
 			}
 			target.scheme = base.scheme;
@@ -8344,6 +8783,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	function serialize(cmpts, opts) {
 		const component = {
 			host: cmpts.host,
+			ipv6Zone: cmpts.ipv6Zone,
 			scheme: cmpts.scheme,
 			userinfo: cmpts.userinfo,
 			port: cmpts.port,
@@ -8356,6 +8796,10 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			reference: cmpts.reference,
 			resourceName: cmpts.resourceName,
 			secure: cmpts.secure,
+			to: cmpts.to,
+			subject: cmpts.subject,
+			body: cmpts.body,
+			headers: cmpts.headers,
 			error: ""
 		};
 		const options = Object.assign({}, opts);
@@ -8374,7 +8818,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			component.scheme = validateScheme(component.scheme);
 			uriTokens.push(component.scheme, ":");
 		}
-		const authority = recomposeAuthority(component);
+		const authority = recomposeAuthority(component, options.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport));
 		if (authority !== void 0) {
 			if (options.reference !== "suffix") uriTokens.push("//");
 			uriTokens.push(authority);
@@ -8447,11 +8891,12 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @returns {boolean} whether host conversion failed
 	*/
 	function canonicalizeHost(parsed, options, schemeHandler, isIP) {
+		const bracketedIPLiteral = parsed.host && parsed.host[0] === "[" && parsed.host[parsed.host.length - 1] === "]";
 		if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
 			parsed.error = parsed.error || MALFORMED_HOST_ERROR;
 			return true;
 		}
-		if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+		if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && !bracketedIPLiteral && nonSimpleDomain(parsed.host)) {
 			let url;
 			try {
 				url = new URL("http://" + parsed.host);
@@ -8493,7 +8938,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	/**
 	* @param {string} uri
 	* @param {import('./types/index').Options} [opts]
-	* @returns {{ parsed: import('./types/index').URIComponent, malformedAuthorityOrPort: boolean, malformedPercentEncoding: boolean, malformedSchemeSpecific: boolean, malformedHost: boolean, malformedScheme: boolean }}
+	* @returns {{ parsed: import('./types/index').URIComponent, malformedAuthorityOrPort: boolean, malformedReferenceEdge: boolean, malformedPercentEncoding: boolean, malformedSchemeSpecific: boolean, malformedHost: boolean, malformedScheme: boolean }}
 	*/
 	function parseWithStatus(uri, opts) {
 		const options = Object.assign({}, opts);
@@ -8508,6 +8953,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			fragment: void 0
 		};
 		let malformedAuthorityOrPort = false;
+		const malformedReferenceEdge = uri.length !== 0 && (uri.charCodeAt(0) <= 32 || uri.charCodeAt(uri.length - 1) <= 32);
 		let malformedPercentEncoding = false;
 		let malformedSchemeSpecific = false;
 		let malformedHost = false;
@@ -8537,6 +8983,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 				}
 			}
 		}
+		if (malformedReferenceEdge) parsed.error = parsed.error || "URI must not contain leading or trailing C0 controls or spaces.";
 		const matches = uri.match(URI_PARSE);
 		if (matches) {
 			parsed.scheme = matches[1];
@@ -8569,6 +9016,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					isIP = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
 					malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
 					parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
+					if (isIP && ipv6result.isIPV6 === true && parsed.host.indexOf("%") !== -1) parsed.ipv6Zone = parsed.host.slice(parsed.host.indexOf("%") + 1);
 					if (malformedIPLiteral) {
 						parsed.error = parsed.error || MALFORMED_HOST_ERROR;
 						malformedAuthorityOrPort = true;
@@ -8582,10 +9030,16 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			if (options.reference && options.reference !== "suffix" && options.reference !== parsed.reference) parsed.error = parsed.error || "URI is not a " + options.reference + " reference.";
 			const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
 			if (!malformedIPLiteral) malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
-			if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
-				let host = isIP ? parsed.host : normalizePercentEncoding(parsed.host, true);
-				if (!isIP) host = normalizePercentEncoding(host.toLowerCase());
-				parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+			if (parsed.host !== void 0 && !malformedIPLiteral) {
+				let host = parsed.host;
+				if (uri.indexOf("%") !== -1 && !isIP) {
+					host = normalizePercentEncoding(host, true);
+					host = normalizePercentEncoding(host.toLowerCase());
+				}
+				if (options.scheme !== "null") {
+					const allowNonAsciiHost = options.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport);
+					parsed.host = encodeHost(host, isIP, allowNonAsciiHost);
+				} else parsed.host = host;
 			}
 			if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
 				if (parsed.path) parsed.path = normalizePathEncoding(parsed.path);
@@ -8600,6 +9054,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return {
 			parsed,
 			malformedAuthorityOrPort,
+			malformedReferenceEdge,
 			malformedPercentEncoding,
 			malformedSchemeSpecific,
 			malformedHost,
@@ -8625,13 +9080,14 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	/**
 	* @param {string} uri
 	* @param {import('./types/index').Options} [opts]
-	* @returns {{ normalized: string, malformedAuthorityOrPort: boolean, malformedPercentEncoding: boolean, malformedSchemeSpecific: boolean, malformedHost: boolean, malformedScheme: boolean }}
+	* @returns {{ normalized: string, malformedAuthorityOrPort: boolean, malformedReferenceEdge: boolean, malformedPercentEncoding: boolean, malformedSchemeSpecific: boolean, malformedHost: boolean, malformedScheme: boolean }}
 	*/
 	function normalizeStringWithStatus(uri, opts) {
-		const { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = parseWithStatus(uri, opts);
+		const { parsed, malformedAuthorityOrPort, malformedReferenceEdge, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = parseWithStatus(uri, opts);
 		return {
-			normalized: malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? uri : serialize(parsed, opts),
+			normalized: malformedAuthorityOrPort || malformedReferenceEdge || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? uri : serialize(parsed, opts),
 			malformedAuthorityOrPort,
+			malformedReferenceEdge,
 			malformedPercentEncoding,
 			malformedSchemeSpecific,
 			malformedHost,
@@ -8651,8 +9107,8 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		} catch {
 			return;
 		}
-		const { normalized, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = normalizeStringWithStatus(value, opts);
-		return malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? void 0 : normalized;
+		const { normalized, malformedAuthorityOrPort, malformedReferenceEdge, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = normalizeStringWithStatus(value, opts);
+		return malformedAuthorityOrPort || malformedReferenceEdge || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? void 0 : normalized;
 	}
 	var fastUri = {
 		SCHEMES,
@@ -9039,6 +9495,108 @@ function parseFixedNumberInput(input) {
 		token,
 		value
 	}) : invalidNumber;
+}
+/** Registers at once, and again for each project until disposed. */
+function startRegistration(scratch, runtime, definitions) {
+	const { gui = {} } = scratch || {};
+	const api = gui.blockEditors;
+	if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
+	const events = runtime || {};
+	const removers = [];
+	let registered = false;
+	let disposed = false;
+	let between = false;
+	const release = () => {
+		registered = false;
+		for (const remove of removers.splice(0).reverse()) remove();
+	};
+	const register = () => {
+		if (disposed || registered) return;
+		registered = true;
+		try {
+			for (const definition of definitions) {
+				const remove = api.registerFixedInputEditor(definition);
+				if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
+				removers.push(remove);
+			}
+		} catch (error) {
+			release();
+			throw error;
+		}
+	};
+	const restore = () => {
+		between = false;
+		try {
+			register();
+		} catch (error) {
+			console.error("Fixed input editors were not registered again:", error);
+		}
+	};
+	const suspend = () => {
+		between = true;
+		release();
+	};
+	const dispose = () => {
+		if (disposed) return;
+		disposed = true;
+		if (events.off) {
+			events.off("RUNTIME_DISPOSED", suspend);
+			events.off("PROJECT_LOADED", restore);
+		}
+		release();
+	};
+	try {
+		register();
+		if (events.on) {
+			events.on("RUNTIME_DISPOSED", suspend);
+			events.on("PROJECT_LOADED", restore);
+		}
+	} catch (error) {
+		dispose();
+		throw error;
+	}
+	return {
+		register,
+		betweenProjects: () => between,
+		dispose
+	};
+}
+/**
+* For an extension whose blocks change: call `ensure` from each `getInfo`. It registers again only
+* when the blocks or the GUI changed, or when the editors are not registered now.
+*/
+function createFixedInputRegistration(scratch, definitions, { waitForProject = false } = {}) {
+	const host = scratch || {};
+	let current;
+	let activeApi;
+	let activeEditors = "";
+	let disposed = false;
+	const stop = () => {
+		const previous = current;
+		current = void 0;
+		if (previous) previous.dispose();
+	};
+	return {
+		ensure(opcodes) {
+			if (disposed) return;
+			const visible = definitions().filter((definition) => definition.opcodes.every((opcode) => opcodes.includes(opcode)));
+			const { gui = {}, vm = {} } = host;
+			const editors = visible.map(({ editorId }) => editorId).join("\n");
+			if (current && gui.blockEditors === activeApi && editors === activeEditors) {
+				if (!waitForProject || !current.betweenProjects()) current.register();
+				return;
+			}
+			stop();
+			if (!visible.length) return;
+			activeApi = gui.blockEditors;
+			activeEditors = editors;
+			current = startRegistration(scratch, vm.runtime, visible);
+		},
+		dispose() {
+			disposed = true;
+			stop();
+		}
+	};
 }
 var block_editor_fixed_inputs_schema_default = {
 	$schema: "https://json-schema.org/draft/2020-12/schema",
@@ -9552,47 +10110,7 @@ var fixedInputEditors = [
 		bindings: [binding("setVrmExpression", "WEIGHT")]
 	}
 ];
-/** Register only currently declared opcodes; release obsolete feature-flag scopes. */
-function fixedInputRegistration(scratch) {
-	const host = typeof scratch === "object" && scratch !== null ? scratch : {};
-	let active;
-	let activeOpcodes = "";
-	const removers = [];
-	let disposed = false;
-	const dispose = () => {
-		host.vm?.runtime?.off?.("RUNTIME_DISPOSED", shutdown);
-		for (const remove of removers.splice(0).reverse()) remove();
-		active = void 0;
-		activeOpcodes = "";
-	};
-	const shutdown = () => {
-		disposed = true;
-		dispose();
-	};
-	return {
-		ensure(opcodes) {
-			const api = host.gui?.blockEditors;
-			const signature = [...new Set(opcodes)].sort().join("\0");
-			if (disposed || api === active && signature === activeOpcodes) return;
-			dispose();
-			if (api?.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return;
-			try {
-				for (const definition of fixedInputEditors) if (definition.opcodes.every((opcode) => opcodes.includes(opcode))) {
-					const remove = api.registerFixedInputEditor.call(api, definition);
-					if (typeof remove !== "function") throw new TypeError("Invalid fixed registration cleanup.");
-					removers.push(remove);
-				}
-				active = api;
-				activeOpcodes = signature;
-				host.vm?.runtime?.on?.("RUNTIME_DISPOSED", shutdown);
-			} catch (error) {
-				dispose();
-				throw error;
-			}
-		},
-		dispose: shutdown
-	};
-}
+var fixedInputRegistration = (scratch) => createFixedInputRegistration(scratch, () => fixedInputEditors);
 function deepFreeze(value) {
 	if (value !== null && typeof value === "object") {
 		Object.values(value).forEach(deepFreeze);
@@ -9936,23 +10454,51 @@ function createSourceEditorOptions(nowMs = Date.now) {
 		validationContext: context
 	}];
 }
-/** Optional capability: old GUIs continue executing blocks without editor registration. */
+/**
+* Optional capability: old GUIs continue executing blocks without editor registration.
+*
+* Every project load disposes the runtime, which releases the registrations, but the extension
+* stays loaded for the next project: the same editors are registered again once that project has
+* loaded. Only the returned remover is final.
+*/
 function registerSourceEditors(scratch, nowMs = Date.now) {
-	const api = scratch?.gui?.blockEditors;
+	const host = typeof scratch === "object" && scratch !== null ? scratch : {};
+	const api = host.gui?.blockEditors;
 	if (api?.apiVersion !== 1 || typeof api.registerSourceEditor !== "function") return () => {};
 	const removers = [];
-	try {
-		for (const options of createSourceEditorOptions(nowMs)) removers.push(api.registerSourceEditor(options));
-	} catch {
-		for (const remove of removers.reverse()) remove();
-		return () => {};
-	}
+	const release = () => {
+		for (const remove of removers.splice(0).reverse()) remove();
+	};
+	const register = () => {
+		try {
+			for (const options of createSourceEditorOptions(nowMs)) removers.push(api.registerSourceEditor(options));
+			return true;
+		} catch {
+			release();
+			return false;
+		}
+	};
+	if (!register()) return () => {};
+	let released = false;
+	const runtimeDisposed = () => {
+		release();
+		released = true;
+	};
+	const projectLoaded = () => {
+		if (!released) return;
+		released = false;
+		register();
+	};
+	const runtime = host.vm?.runtime;
+	runtime?.on?.("RUNTIME_DISPOSED", runtimeDisposed);
+	runtime?.on?.("PROJECT_LOADED", projectLoaded);
 	let active = true;
 	return () => {
-		if (active) {
-			active = false;
-			for (const remove of removers.reverse()) remove();
-		}
+		if (!active) return;
+		active = false;
+		runtime?.off?.("RUNTIME_DISPOSED", runtimeDisposed);
+		runtime?.off?.("PROJECT_LOADED", projectLoaded);
+		release();
 	};
 }
 var block_definitions_default = {
@@ -10770,10 +11316,10 @@ function requireVersion(aframe) {
 	if (aframe.version !== "1.8.0") throw new Error(`A-Frame ${aframe.version ?? "(unknown version)"} is already on the page; TurboWarp-A-Frame needs ${aframeVersion}.`);
 }
 function createThreeVrm(__THREE__) {
-	const THREE = __THREE__, THREE4 = __THREE__, THREE2 = __THREE__, THREE3 = __THREE__, THREE5 = __THREE__, THREE6 = __THREE__, THREE7 = __THREE__, THREE8 = __THREE__, THREE11 = __THREE__, THREE9 = __THREE__, THREE10 = __THREE__, THREE13 = __THREE__, THREE12 = __THREE__, THREE14 = __THREE__, THREE15 = __THREE__, THREE16 = __THREE__, THREE52 = __THREE__, THREE22 = __THREE__, THREE17 = __THREE__, THREE42 = __THREE__, THREE32 = __THREE__, THREE18 = __THREE__, THREE19 = __THREE__, THREE33 = __THREE__, THREE23 = __THREE__, THREE43 = __THREE__, THREE53 = __THREE__, THREE72 = __THREE__, THREE20 = __THREE__, THREE24 = __THREE__, THREE34 = __THREE__, THREE44 = __THREE__, THREE54 = __THREE__, THREE62 = __THREE__, THREE92 = __THREE__, THREE82 = __THREE__, THREE102 = __THREE__, THREE132 = __THREE__, THREE122 = __THREE__, THREE112 = __THREE__, THREE142 = __THREE__, THREE21 = __THREE__, THREE27 = __THREE__, THREE25 = __THREE__, THREE26 = __THREE__, THREE28 = __THREE__, THREE29 = __THREE__;
-	const { BufferAttribute: BufferAttribute9 } = __THREE__;
+	const THREE = __THREE__, THREE4 = __THREE__, THREE2 = __THREE__, THREE3 = __THREE__, THREE5 = __THREE__, THREE6 = __THREE__, THREE7 = __THREE__, THREE8 = __THREE__, THREE11 = __THREE__, THREE9 = __THREE__, THREE10 = __THREE__, THREE13 = __THREE__, THREE12 = __THREE__, THREE14 = __THREE__, THREE15 = __THREE__, THREE16 = __THREE__, THREE52 = __THREE__, THREE22 = __THREE__, THREE17 = __THREE__, THREE42 = __THREE__, THREE32 = __THREE__, THREE18 = __THREE__, THREE19 = __THREE__, THREE33 = __THREE__, THREE23 = __THREE__, THREE43 = __THREE__, THREE53 = __THREE__, THREE72 = __THREE__, THREE20 = __THREE__, THREE24 = __THREE__, THREE34 = __THREE__, THREE44 = __THREE__, THREE54 = __THREE__, THREE62 = __THREE__, THREE92 = __THREE__, THREE82 = __THREE__, THREE172 = __THREE__, THREE112 = __THREE__, THREE102 = __THREE__, THREE122 = __THREE__, THREE132 = __THREE__, THREE142 = __THREE__, THREE152 = __THREE__, THREE162 = __THREE__, THREE182 = __THREE__, THREE222 = __THREE__, THREE202 = __THREE__, THREE192 = __THREE__, THREE21 = __THREE__, THREE232 = __THREE__, THREE25 = __THREE__, THREE28 = __THREE__, THREE26 = __THREE__, THREE27 = __THREE__, THREE29 = __THREE__, THREE30 = __THREE__;
+	const { BufferAttribute: BufferAttribute12 } = __THREE__;
 	/*!
-	* @pixiv/three-vrm v3.5.5
+	* @pixiv/three-vrm v3.6.0
 	* VRM file loader for three.js.
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -15396,10 +15942,324 @@ function createThreeVrm(__THREE__) {
 			super.updateMatrixWorld(force);
 		}
 	};
-	var VRMSpringBoneCollider = class extends THREE102.Object3D {
+	var VEC3_POSITIVE_X = /* @__PURE__ */ new THREE102.Vector3(1, 0, 0);
+	var VEC3_POSITIVE_Y2 = /* @__PURE__ */ new THREE102.Vector3(0, 1, 0);
+	var VEC3_NEGATIVE_Y = /* @__PURE__ */ new THREE102.Vector3(0, -1, 0);
+	var _quatBoneAxis = /* @__PURE__ */ new THREE102.Quaternion();
+	var VRMSpringBoneLimit = class {
+		/**
+		* The cache for the total rotation of the limit.
+		* It will be calculated in {@link internalPrecalcRotation}.
+		*
+		* This is a public property to use in {@link VRMSpringBoneLimitHelper}.
+		* Do not touch this property as we might change the interface without notice.
+		*/
+		get internalTotalRotationCache() {
+			return this._totalRotationCache;
+		}
+		constructor() {
+			this.rotation = new THREE102.Quaternion();
+			this._totalRotationCache = new THREE102.Quaternion();
+			this._totalRotationInvCache = new THREE102.Quaternion();
+		}
+		/**
+		* Precalculate the rotation of the limit.
+		*
+		* This is intended to be called from {@link VRMSpringBoneJoint.update}.
+		* Do not touch this property as we might change the interface without notice.
+		*
+		* @param worldSpaceInitialRotation The initial local rotation in the current world space
+		* @param boneAxis The initial axis of the child bone, in local unit
+		*/
+		internalPrecalcRotation(worldSpaceInitialRotation, boneAxis) {
+			if (boneAxis.equals(VEC3_NEGATIVE_Y)) _quatBoneAxis.setFromAxisAngle(VEC3_POSITIVE_X, Math.PI);
+			else _quatBoneAxis.setFromUnitVectors(VEC3_POSITIVE_Y2, boneAxis);
+			this._totalRotationCache.copy(worldSpaceInitialRotation).multiply(_quatBoneAxis).multiply(this.rotation);
+			this._totalRotationInvCache.copy(this._totalRotationCache).invert();
+		}
+	};
+	var SINGULARITY_EPSILON = Math.sqrt(Number.EPSILON);
+	var VRMSpringBoneLimitCone = class extends VRMSpringBoneLimit {
+		constructor(params) {
+			var _a, _b;
+			super();
+			this.angle = THREE112.MathUtils.clamp((_a = params == null ? void 0 : params.angle) != null ? _a : Math.PI, 0, Math.PI);
+			this.rotation = (_b = params == null ? void 0 : params.rotation) != null ? _b : new THREE112.Quaternion();
+		}
+		calculateLimit(tailDir) {
+			tailDir.applyQuaternion(this._totalRotationInvCache);
+			const cosLimitAngle = Math.cos(this.angle);
+			let isLimited = false;
+			if (tailDir.y < cosLimitAngle) {
+				isLimited = true;
+				const horizontalLengthSq = 1 - tailDir.y * tailDir.y;
+				if (horizontalLengthSq < SINGULARITY_EPSILON) {
+					tailDir.x = 0;
+					tailDir.z = Math.sqrt(1 - cosLimitAngle * cosLimitAngle);
+				} else {
+					const scale = Math.sqrt((1 - cosLimitAngle * cosLimitAngle) / horizontalLengthSq);
+					tailDir.x *= scale;
+					tailDir.z *= scale;
+				}
+				tailDir.y = cosLimitAngle;
+			}
+			tailDir.applyQuaternion(this._totalRotationCache);
+			return isLimited;
+		}
+	};
+	var QUARTER_ARC_SEGMENTS = 4;
+	var ARC_SEGMENTS = 4 * QUARTER_ARC_SEGMENTS;
+	var LimitConeBufferGeometry = class extends THREE122.BufferGeometry {
+		constructor(limit) {
+			super();
+			this._limit = limit;
+			this._currentAngle = limit.angle;
+			this._attrPos = new THREE122.BufferAttribute(new Float32Array(3 * (ARC_SEGMENTS + 1)), 3);
+			this.setAttribute("position", this._attrPos);
+			this._attrIndex = new THREE122.BufferAttribute(new Uint16Array(2 * (ARC_SEGMENTS + 4)), 1);
+			this.setIndex(this._attrIndex);
+			this._buildIndex();
+			this._buildPosition();
+		}
+		update() {
+			let shouldUpdateGeometry = false;
+			if (this._currentAngle !== this._limit.angle) {
+				this._currentAngle = this._limit.angle;
+				shouldUpdateGeometry = true;
+			}
+			if (shouldUpdateGeometry) this._buildPosition();
+		}
+		_buildPosition() {
+			const cos = Math.cos(this._currentAngle);
+			const sin = Math.sin(this._currentAngle);
+			for (let i = 0; i < ARC_SEGMENTS; i++) {
+				const t = 2 * Math.PI * (i / ARC_SEGMENTS);
+				this._attrPos.setXYZ(i, sin * Math.cos(t), cos, sin * Math.sin(t));
+			}
+			this._attrPos.setXYZ(ARC_SEGMENTS, 0, 0, 0);
+			this._attrPos.needsUpdate = true;
+		}
+		_buildIndex() {
+			for (let i = 0; i < ARC_SEGMENTS; i++) {
+				const i1 = (i + 1) % ARC_SEGMENTS;
+				this._attrIndex.setXY(i * 2, i, i1);
+			}
+			this._attrIndex.setXY(ARC_SEGMENTS * 2, ARC_SEGMENTS, 0);
+			this._attrIndex.setXY(ARC_SEGMENTS * 2 + 2, ARC_SEGMENTS, QUARTER_ARC_SEGMENTS);
+			this._attrIndex.setXY(ARC_SEGMENTS * 2 + 4, ARC_SEGMENTS, 2 * QUARTER_ARC_SEGMENTS);
+			this._attrIndex.setXY(ARC_SEGMENTS * 2 + 6, ARC_SEGMENTS, 3 * QUARTER_ARC_SEGMENTS);
+			this._attrIndex.needsUpdate = true;
+		}
+	};
+	var SINGULARITY_EPSILON2 = Math.sqrt(Number.EPSILON);
+	var VRMSpringBoneLimitHinge = class extends VRMSpringBoneLimit {
+		constructor(params) {
+			var _a, _b;
+			super();
+			this.angle = THREE132.MathUtils.clamp((_a = params == null ? void 0 : params.angle) != null ? _a : Math.PI, 0, Math.PI);
+			this.rotation = (_b = params == null ? void 0 : params.rotation) != null ? _b : new THREE132.Quaternion();
+		}
+		calculateLimit(tailDir) {
+			tailDir.applyQuaternion(this._totalRotationInvCache);
+			let isLimited = false;
+			const projectedLengthSq = tailDir.y * tailDir.y + tailDir.z * tailDir.z;
+			if (projectedLengthSq < SINGULARITY_EPSILON2) {
+				isLimited = true;
+				tailDir.set(0, 1, 0);
+			} else {
+				if (tailDir.x !== 0) {
+					isLimited = true;
+					const scale = 1 / Math.sqrt(projectedLengthSq);
+					tailDir.set(0, tailDir.y * scale, tailDir.z * scale);
+				}
+				const cosLimitAngle = Math.cos(this.angle);
+				if (tailDir.y < cosLimitAngle) {
+					isLimited = true;
+					const sinLimitAngle = Math.sqrt(1 - cosLimitAngle * cosLimitAngle);
+					const zSign = tailDir.z < 0 ? -1 : 1;
+					tailDir.y = cosLimitAngle;
+					tailDir.z = sinLimitAngle * zSign;
+				}
+			}
+			tailDir.applyQuaternion(this._totalRotationCache);
+			return isLimited;
+		}
+	};
+	var ARC_SEGMENTS2 = 17;
+	var LimitHingeBufferGeometry = class extends THREE142.BufferGeometry {
+		constructor(limit) {
+			super();
+			this._limit = limit;
+			this._currentAngle = limit.angle;
+			this._attrPos = new THREE142.BufferAttribute(new Float32Array(3 * (ARC_SEGMENTS2 + 1)), 3);
+			this.setAttribute("position", this._attrPos);
+			this._attrIndex = new THREE142.BufferAttribute(new Uint16Array(2 * (ARC_SEGMENTS2 + 1)), 1);
+			this.setIndex(this._attrIndex);
+			this._buildIndex();
+			this._buildPosition();
+		}
+		update() {
+			let shouldUpdateGeometry = false;
+			if (this._currentAngle !== this._limit.angle) {
+				this._currentAngle = this._limit.angle;
+				shouldUpdateGeometry = true;
+			}
+			if (shouldUpdateGeometry) this._buildPosition();
+		}
+		_buildPosition() {
+			for (let i = 0; i < ARC_SEGMENTS2; i++) {
+				const t = this._currentAngle * (2 * (i / (ARC_SEGMENTS2 - 1)) - 1);
+				this._attrPos.setXYZ(i, 0, Math.cos(t), Math.sin(t));
+			}
+			this._attrPos.setXYZ(ARC_SEGMENTS2, 0, 0, 0);
+			this._attrPos.needsUpdate = true;
+		}
+		_buildIndex() {
+			for (let i = 0; i < ARC_SEGMENTS2 - 1; i++) this._attrIndex.setXY(i * 2, i, i + 1);
+			this._attrIndex.setXY(ARC_SEGMENTS2 * 2 - 2, ARC_SEGMENTS2 - 1, ARC_SEGMENTS2);
+			this._attrIndex.setXY(ARC_SEGMENTS2 * 2, ARC_SEGMENTS2, 0);
+			this._attrIndex.needsUpdate = true;
+		}
+	};
+	var SINGULARITY_EPSILON3 = Math.sqrt(Number.EPSILON);
+	var VRMSpringBoneLimitSpherical = class extends VRMSpringBoneLimit {
+		constructor(params) {
+			var _a, _b, _c;
+			super();
+			this.pitch = THREE152.MathUtils.clamp((_a = params == null ? void 0 : params.pitch) != null ? _a : Math.PI, 0, Math.PI);
+			this.yaw = THREE152.MathUtils.clamp((_b = params == null ? void 0 : params.yaw) != null ? _b : Math.PI / 2, 0, Math.PI / 2);
+			this.rotation = (_c = params == null ? void 0 : params.rotation) != null ? _c : new THREE152.Quaternion();
+		}
+		calculateLimit(tailDir) {
+			tailDir.applyQuaternion(this._totalRotationInvCache);
+			let isLimited = false;
+			let pitch;
+			if (tailDir.y < -1 + SINGULARITY_EPSILON3) pitch = Math.PI;
+			else if (Math.abs(tailDir.x) > 1 - SINGULARITY_EPSILON3) pitch = 0;
+			else pitch = Math.atan2(tailDir.z, tailDir.y);
+			let yaw = Math.asin(THREE152.MathUtils.clamp(tailDir.x, -1, 1));
+			if (Math.abs(pitch) > this.pitch) {
+				isLimited = true;
+				pitch = this.pitch * Math.sign(pitch);
+			}
+			if (Math.abs(yaw) > this.yaw) {
+				isLimited = true;
+				yaw = this.yaw * Math.sign(yaw);
+			}
+			const cosYaw = Math.cos(yaw);
+			const sinYaw = Math.sin(yaw);
+			tailDir.set(sinYaw, cosYaw * Math.cos(pitch), cosYaw * Math.sin(pitch));
+			tailDir.applyQuaternion(this._totalRotationCache);
+			return isLimited;
+		}
+	};
+	var ARC_SEGMENTS3 = 17;
+	var LimitSphericalBufferGeometry = class extends THREE162.BufferGeometry {
+		constructor(limit) {
+			super();
+			this._limit = limit;
+			this._currentPitch = limit.pitch;
+			this._currentYaw = limit.yaw;
+			this._attrPos = new THREE162.BufferAttribute(new Float32Array(3 * (ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1) + 1)), 3);
+			this.setAttribute("position", this._attrPos);
+			this._attrIndex = new THREE162.BufferAttribute(new Uint16Array(2 * (5 * (ARC_SEGMENTS3 - 1) + 6)), 1);
+			this.setIndex(this._attrIndex);
+			this._buildIndex();
+			this._buildPosition();
+		}
+		update() {
+			let shouldUpdateGeometry = false;
+			if (this._currentPitch !== this._limit.pitch) {
+				this._currentPitch = this._limit.pitch;
+				shouldUpdateGeometry = true;
+			}
+			if (this._currentYaw !== this._limit.yaw) {
+				this._currentYaw = this._limit.yaw;
+				shouldUpdateGeometry = true;
+			}
+			if (shouldUpdateGeometry) this._buildPosition();
+		}
+		_buildPosition() {
+			for (let i = 0; i < ARC_SEGMENTS3; i++) {
+				const pitch = this._currentPitch * (2 * (i / (ARC_SEGMENTS3 - 1)) - 1);
+				this._attrPos.setXYZ(i, 0, Math.cos(pitch), Math.sin(pitch));
+			}
+			{
+				const cosYaw = Math.cos(this._currentYaw);
+				const sinYaw = Math.sin(this._currentYaw);
+				for (let i = 0; i < ARC_SEGMENTS3 - 1; i++) {
+					const pitch = this._currentPitch * (2 * (i / (ARC_SEGMENTS3 - 1)) - 1);
+					const cosPitch = Math.cos(pitch);
+					const sinPitch = Math.sin(pitch);
+					this._attrPos.setXYZ(ARC_SEGMENTS3 + i, sinYaw, cosYaw * cosPitch, cosYaw * sinPitch);
+					this._attrPos.setXYZ(ARC_SEGMENTS3 + 2 * (ARC_SEGMENTS3 - 1) + i, -sinYaw, cosYaw * cosPitch, -cosYaw * sinPitch);
+				}
+			}
+			{
+				const cosPitch = Math.cos(this._currentPitch);
+				const sinPitch = Math.sin(this._currentPitch);
+				for (let i = 0; i < ARC_SEGMENTS3 - 1; i++) {
+					const yaw = this._currentYaw * (2 * (i / (ARC_SEGMENTS3 - 1)) - 1);
+					const cosYaw = Math.cos(yaw);
+					const sinYaw = Math.sin(yaw);
+					this._attrPos.setXYZ(ARC_SEGMENTS3 + ARC_SEGMENTS3 - 1 + i, -sinYaw, cosYaw * cosPitch, cosYaw * sinPitch);
+					this._attrPos.setXYZ(ARC_SEGMENTS3 + 3 * (ARC_SEGMENTS3 - 1) + i, sinYaw, cosYaw * cosPitch, -cosYaw * sinPitch);
+				}
+			}
+			this._attrPos.setXYZ(ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), 0, 0, 0);
+			this._attrPos.needsUpdate = true;
+		}
+		_buildIndex() {
+			for (let i = 0; i < ARC_SEGMENTS3 - 1; i++) this._attrIndex.setXY(i * 2, i, i + 1);
+			for (let i = 0; i < 4 * (ARC_SEGMENTS3 - 1); i++) {
+				const i1 = (i + 1) % (4 * (ARC_SEGMENTS3 - 1));
+				this._attrIndex.setXY(2 * (ARC_SEGMENTS3 - 1 + i), ARC_SEGMENTS3 + i, ARC_SEGMENTS3 + i1);
+			}
+			this._attrIndex.setXY(2 * (5 * (ARC_SEGMENTS3 - 1)), ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), 0);
+			this._attrIndex.setXY(2 * (5 * (ARC_SEGMENTS3 - 1) + 1), ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), ARC_SEGMENTS3 - 1);
+			this._attrIndex.setXY(2 * (5 * (ARC_SEGMENTS3 - 1) + 2), ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), ARC_SEGMENTS3);
+			this._attrIndex.setXY(2 * (5 * (ARC_SEGMENTS3 - 1) + 3), ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), ARC_SEGMENTS3 + (ARC_SEGMENTS3 - 1));
+			this._attrIndex.setXY(2 * (5 * (ARC_SEGMENTS3 - 1) + 4), ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), ARC_SEGMENTS3 + 2 * (ARC_SEGMENTS3 - 1));
+			this._attrIndex.setXY(2 * (5 * (ARC_SEGMENTS3 - 1) + 5), ARC_SEGMENTS3 + 4 * (ARC_SEGMENTS3 - 1), ARC_SEGMENTS3 + 3 * (ARC_SEGMENTS3 - 1));
+			this._attrIndex.needsUpdate = true;
+		}
+	};
+	var _vec3WorldPosition = /* @__PURE__ */ new THREE172.Vector3();
+	var _vec3Scale = /* @__PURE__ */ new THREE172.Vector3();
+	var VRMSpringBoneLimitHelper = class extends THREE172.Group {
+		constructor(limit, joint) {
+			super();
+			this.matrixAutoUpdate = false;
+			this.limit = limit;
+			this.joint = joint;
+			if (this.limit instanceof VRMSpringBoneLimitCone) this._geometry = new LimitConeBufferGeometry(this.limit);
+			else if (this.limit instanceof VRMSpringBoneLimitHinge) this._geometry = new LimitHingeBufferGeometry(this.limit);
+			else if (this.limit instanceof VRMSpringBoneLimitSpherical) this._geometry = new LimitSphericalBufferGeometry(this.limit);
+			else throw new Error("VRMSpringBoneLimitHelper: Unknown limit type detected");
+			const material = new THREE172.LineBasicMaterial({
+				color: 65535,
+				depthTest: false,
+				depthWrite: false
+			});
+			this._line = new THREE172.LineSegments(this._geometry, material);
+			this.add(this._line);
+		}
+		dispose() {
+			this._geometry.dispose();
+		}
+		updateMatrixWorld(force) {
+			this.joint.bone.updateWorldMatrix(true, false);
+			this.joint.bone.getWorldPosition(_vec3WorldPosition);
+			_vec3Scale.setScalar(.5 * this.joint.worldSpaceBoneLength);
+			this.matrix.compose(_vec3WorldPosition, this.limit.internalTotalRotationCache, _vec3Scale);
+			this._geometry.update();
+			super.updateMatrixWorld(force);
+		}
+	};
+	var VRMSpringBoneCollider = class extends THREE182.Object3D {
 		constructor(shape) {
 			super();
-			this.colliderMatrix = new THREE102.Matrix4();
+			this.colliderMatrix = new THREE182.Matrix4();
 			this.shape = shape;
 		}
 		updateWorldMatrix(updateParents, updateChildren) {
@@ -15416,7 +16276,7 @@ function createThreeVrm(__THREE__) {
 			colliderMatrix.elements[14] = me[2] * offset.x + me[6] * offset.y + me[10] * offset.z + me[14];
 		}
 	}
-	var _matA = new THREE112.Matrix4();
+	var _matA = new THREE192.Matrix4();
 	function mat4InvertCompat(target) {
 		if (target.invert) target.invert();
 		else target.getInverse(_matA.copy(target));
@@ -15424,7 +16284,7 @@ function createThreeVrm(__THREE__) {
 	}
 	var Matrix4InverseCache = class {
 		constructor(matrix) {
-			this._inverseCache = new THREE122.Matrix4();
+			this._inverseCache = new THREE202.Matrix4();
 			this._shouldUpdateInverse = true;
 			this.matrix = matrix;
 			const handler = { set: (obj, prop, newVal) => {
@@ -15451,12 +16311,20 @@ function createThreeVrm(__THREE__) {
 			this.matrix.elements = this._originalElements;
 		}
 	};
-	var IDENTITY_MATRIX4 = new THREE132.Matrix4();
-	var _v3A72 = new THREE132.Vector3();
-	var _v3B23 = new THREE132.Vector3();
-	var _worldSpacePosition = new THREE132.Vector3();
-	var _nextTail = new THREE132.Vector3();
-	var _matA2 = new THREE132.Matrix4();
+	var _position2 = new THREE21.Vector3();
+	var _scale2 = new THREE21.Vector3();
+	function getWorldQuaternionLite2(object, out) {
+		object.matrixWorld.decompose(_position2, out, _scale2);
+		return out;
+	}
+	var IDENTITY_MATRIX4 = new THREE222.Matrix4();
+	var _v3A72 = new THREE222.Vector3();
+	var _v3B23 = new THREE222.Vector3();
+	var _worldSpaceInitialRotation = new THREE222.Quaternion();
+	var _worldSpaceInitialMatrix = new THREE222.Matrix4();
+	var _worldSpaceInitialMatrixInv = new THREE222.Matrix4();
+	var _worldSpacePosition = new THREE222.Vector3();
+	var _nextTail = new THREE222.Vector3();
 	var VRMSpringBoneJoint = class {
 		/**
 		* Create a new VRMSpringBone.
@@ -15467,14 +16335,14 @@ function createThreeVrm(__THREE__) {
 		* @param colliderGroups Collider groups that will be collided with this spring bone
 		*/
 		constructor(bone, child, settings = {}, colliderGroups = []) {
-			this._currentTail = new THREE132.Vector3();
-			this._prevTail = new THREE132.Vector3();
-			this._boneAxis = new THREE132.Vector3();
+			this._currentTail = new THREE222.Vector3();
+			this._prevTail = new THREE222.Vector3();
+			this._boneAxis = new THREE222.Vector3();
 			this._worldSpaceBoneLength = 0;
 			this._center = null;
-			this._initialLocalMatrix = new THREE132.Matrix4();
-			this._initialLocalRotation = new THREE132.Quaternion();
-			this._initialLocalChildPosition = new THREE132.Vector3();
+			this._initialLocalMatrix = new THREE222.Matrix4();
+			this._initialLocalRotation = new THREE222.Quaternion();
+			this._initialLocalChildPosition = new THREE222.Vector3();
 			var _a, _b, _c, _d, _e, _f;
 			this.bone = bone;
 			this.bone.matrixAutoUpdate = false;
@@ -15483,10 +16351,21 @@ function createThreeVrm(__THREE__) {
 				hitRadius: (_a = settings.hitRadius) != null ? _a : 0,
 				stiffness: (_b = settings.stiffness) != null ? _b : 1,
 				gravityPower: (_c = settings.gravityPower) != null ? _c : 0,
-				gravityDir: (_e = (_d = settings.gravityDir) == null ? void 0 : _d.clone()) != null ? _e : new THREE132.Vector3(0, -1, 0),
+				gravityDir: (_e = (_d = settings.gravityDir) == null ? void 0 : _d.clone()) != null ? _e : new THREE222.Vector3(0, -1, 0),
 				dragForce: (_f = settings.dragForce) != null ? _f : .4
 			};
+			this.limit = null;
 			this.colliderGroups = colliderGroups;
+		}
+		/**
+		* The length of the bone in world unit.
+		*
+		* It's same as local unit length unless there are scale transformations in the world space.
+		*
+		* Intended to be used by helpers.
+		*/
+		get worldSpaceBoneLength() {
+			return this._worldSpaceBoneLength;
 		}
 		/**
 		* Set of dependencies that need to be updated before this joint.
@@ -15512,6 +16391,11 @@ function createThreeVrm(__THREE__) {
 				if (!this._center.userData.inverseCacheProxy) this._center.userData.inverseCacheProxy = new Matrix4InverseCache(this._center.matrixWorld);
 			}
 		}
+		/**
+		* Initial state of the position of its child.
+		*
+		* Intended to be used by helpers.
+		*/
 		get initialLocalChildPosition() {
 			return this._initialLocalChildPosition;
 		}
@@ -15555,17 +16439,27 @@ function createThreeVrm(__THREE__) {
 		* @param delta deltaTime
 		*/
 		update(delta) {
+			var _a;
 			if (delta <= 0) return;
 			this._calcWorldSpaceBoneLength();
-			const worldSpaceBoneAxis = _v3B23.copy(this._boneAxis).transformDirection(this._initialLocalMatrix).transformDirection(this._parentMatrixWorld);
-			_nextTail.copy(this._currentTail).add(_v3A72.subVectors(this._currentTail, this._prevTail).multiplyScalar(1 - this.settings.dragForce)).applyMatrix4(this._getMatrixCenterToWorld()).addScaledVector(worldSpaceBoneAxis, this.settings.stiffness * delta).addScaledVector(this.settings.gravityDir, this.settings.gravityPower * delta);
+			_worldSpaceInitialMatrix.copy(this._parentMatrixWorld).multiply(this._initialLocalMatrix);
+			_worldSpaceInitialMatrixInv.copy(_worldSpaceInitialMatrix).invert();
 			_worldSpacePosition.setFromMatrixPosition(this.bone.matrixWorld);
-			_nextTail.sub(_worldSpacePosition).normalize().multiplyScalar(this._worldSpaceBoneLength).add(_worldSpacePosition);
+			if (this.limit) {
+				if (this.bone.parent) getWorldQuaternionLite2(this.bone.parent, _worldSpaceInitialRotation);
+				else _worldSpaceInitialRotation.identity();
+				_worldSpaceInitialRotation.multiply(this._initialLocalRotation).normalize();
+				this.limit.internalPrecalcRotation(_worldSpaceInitialRotation, this._boneAxis);
+			}
+			const worldSpaceBoneAxis = _v3B23.copy(this._boneAxis).transformDirection(_worldSpaceInitialMatrix);
+			_nextTail.copy(this._currentTail).add(_v3A72.subVectors(this._currentTail, this._prevTail).multiplyScalar(1 - this.settings.dragForce)).applyMatrix4(this._getMatrixCenterToWorld()).addScaledVector(worldSpaceBoneAxis, this.settings.stiffness * delta).addScaledVector(this.settings.gravityDir, this.settings.gravityPower * delta);
+			_nextTail.sub(_worldSpacePosition).normalize();
+			(_a = this.limit) == null || _a.calculateLimit(_nextTail);
+			_nextTail.multiplyScalar(this._worldSpaceBoneLength).add(_worldSpacePosition);
 			this._collision(_nextTail);
 			this._prevTail.copy(this._currentTail);
 			this._currentTail.copy(_nextTail).applyMatrix4(this._getMatrixWorldToCenter());
-			const worldSpaceInitialMatrixInv = _matA2.multiplyMatrices(this._parentMatrixWorld, this._initialLocalMatrix).invert();
-			this.bone.quaternion.setFromUnitVectors(this._boneAxis, _v3A72.copy(_nextTail).applyMatrix4(worldSpaceInitialMatrixInv).normalize()).premultiply(this._initialLocalRotation);
+			this.bone.quaternion.setFromUnitVectors(this._boneAxis, _v3A72.copy(_nextTail).applyMatrix4(_worldSpaceInitialMatrixInv).normalize()).premultiply(this._initialLocalRotation);
 			this.bone.updateMatrix();
 			this.bone.matrixWorld.multiplyMatrices(this._parentMatrixWorld, this.bone.matrix);
 		}
@@ -15575,14 +16469,15 @@ function createThreeVrm(__THREE__) {
 		* @param tail The tail you want to process
 		*/
 		_collision(tail) {
+			var _a;
 			for (let cg = 0; cg < this.colliderGroups.length; cg++) for (let c = 0; c < this.colliderGroups[cg].colliders.length; c++) {
 				const collider = this.colliderGroups[cg].colliders[c];
 				const dist = collider.shape.calculateCollision(collider.colliderMatrix, tail, this.settings.hitRadius, _v3A72);
 				if (dist < 0) {
 					tail.addScaledVector(_v3A72, -dist);
-					tail.sub(_worldSpacePosition);
-					const length = tail.length();
-					tail.multiplyScalar(this._worldSpaceBoneLength / length).add(_worldSpacePosition);
+					tail.sub(_worldSpacePosition).normalize();
+					(_a = this.limit) == null || _a.calculateLimit(tail);
+					tail.multiplyScalar(this._worldSpaceBoneLength).add(_worldSpacePosition);
 				}
 			}
 		}
@@ -15800,18 +16695,22 @@ function createThreeVrm(__THREE__) {
 		}
 	};
 	var EXTENSION_NAME_EXTENDED_COLLIDER = "VRMC_springBone_extended_collider";
+	var EXTENSION_NAME_LIMIT = "VRMC_springBone_limit";
 	var POSSIBLE_SPEC_VERSIONS8 = /* @__PURE__ */ new Set(["1.0", "1.0-beta"]);
 	var POSSIBLE_SPEC_VERSIONS_EXTENDED_COLLIDERS = /* @__PURE__ */ new Set(["1.0"]);
+	var POSSIBLE_SPEC_VERSIONS_LIMIT = /* @__PURE__ */ new Set(["1.0", "1.0-draft"]);
 	var _VRMSpringBoneLoaderPlugin = class _VRMSpringBoneLoaderPlugin2 {
 		get name() {
 			return _VRMSpringBoneLoaderPlugin2.EXTENSION_NAME;
 		}
 		constructor(parser, options) {
-			var _a;
+			var _a, _b;
 			this.parser = parser;
 			this.jointHelperRoot = options == null ? void 0 : options.jointHelperRoot;
 			this.colliderHelperRoot = options == null ? void 0 : options.colliderHelperRoot;
+			this.limitHelperRoot = options == null ? void 0 : options.limitHelperRoot;
 			this.useExtendedColliders = (_a = options == null ? void 0 : options.useExtendedColliders) != null ? _a : true;
+			this.useLimits = (_b = options == null ? void 0 : options.useLimits) != null ? _b : true;
 		}
 		afterRoot(gltf) {
 			return __async7(this, null, function* () {
@@ -15862,7 +16761,7 @@ function createThreeVrm(__THREE__) {
 						else {
 							const schemaExShape = schemaExCollider.shape;
 							if (schemaExShape.sphere) return this._importSphereCollider(node, {
-								offset: new THREE142.Vector3().fromArray((_b2 = schemaExShape.sphere.offset) != null ? _b2 : [
+								offset: new THREE232.Vector3().fromArray((_b2 = schemaExShape.sphere.offset) != null ? _b2 : [
 									0,
 									0,
 									0
@@ -15871,13 +16770,13 @@ function createThreeVrm(__THREE__) {
 								inside: (_d2 = schemaExShape.sphere.inside) != null ? _d2 : false
 							});
 							else if (schemaExShape.capsule) return this._importCapsuleCollider(node, {
-								offset: new THREE142.Vector3().fromArray((_e2 = schemaExShape.capsule.offset) != null ? _e2 : [
+								offset: new THREE232.Vector3().fromArray((_e2 = schemaExShape.capsule.offset) != null ? _e2 : [
 									0,
 									0,
 									0
 								]),
 								radius: (_f = schemaExShape.capsule.radius) != null ? _f : 0,
-								tail: new THREE142.Vector3().fromArray((_g = schemaExShape.capsule.tail) != null ? _g : [
+								tail: new THREE232.Vector3().fromArray((_g = schemaExShape.capsule.tail) != null ? _g : [
 									0,
 									0,
 									0
@@ -15885,12 +16784,12 @@ function createThreeVrm(__THREE__) {
 								inside: (_h = schemaExShape.capsule.inside) != null ? _h : false
 							});
 							else if (schemaExShape.plane) return this._importPlaneCollider(node, {
-								offset: new THREE142.Vector3().fromArray((_i = schemaExShape.plane.offset) != null ? _i : [
+								offset: new THREE232.Vector3().fromArray((_i = schemaExShape.plane.offset) != null ? _i : [
 									0,
 									0,
 									0
 								]),
-								normal: new THREE142.Vector3().fromArray((_j = schemaExShape.plane.normal) != null ? _j : [
+								normal: new THREE232.Vector3().fromArray((_j = schemaExShape.plane.normal) != null ? _j : [
 									0,
 									0,
 									1
@@ -15899,7 +16798,7 @@ function createThreeVrm(__THREE__) {
 						}
 					}
 					if (schemaShape.sphere) return this._importSphereCollider(node, {
-						offset: new THREE142.Vector3().fromArray((_k = schemaShape.sphere.offset) != null ? _k : [
+						offset: new THREE232.Vector3().fromArray((_k = schemaShape.sphere.offset) != null ? _k : [
 							0,
 							0,
 							0
@@ -15908,13 +16807,13 @@ function createThreeVrm(__THREE__) {
 						inside: false
 					});
 					else if (schemaShape.capsule) return this._importCapsuleCollider(node, {
-						offset: new THREE142.Vector3().fromArray((_m = schemaShape.capsule.offset) != null ? _m : [
+						offset: new THREE232.Vector3().fromArray((_m = schemaShape.capsule.offset) != null ? _m : [
 							0,
 							0,
 							0
 						]),
 						radius: (_n = schemaShape.capsule.radius) != null ? _n : 0,
-						tail: new THREE142.Vector3().fromArray((_o = schemaShape.capsule.tail) != null ? _o : [
+						tail: new THREE232.Vector3().fromArray((_o = schemaShape.capsule.tail) != null ? _o : [
 							0,
 							0,
 							0
@@ -15940,6 +16839,10 @@ function createThreeVrm(__THREE__) {
 				(_e = extension.springs) == null || _e.forEach((schemaSpring, iSpring) => {
 					var _a2;
 					const schemaJoints = schemaSpring.joints;
+					if (schemaJoints == null) {
+						console.warn(`VRMSpringBoneLoaderPlugin: The spring #${iSpring} has no joints. Skipping the spring`);
+						return;
+					}
 					const colliderGroupsForSpring = (_a2 = schemaSpring.colliderGroups) == null ? void 0 : _a2.map((iColliderGroup) => {
 						const group = colliderGroups == null ? void 0 : colliderGroups[iColliderGroup];
 						if (group == null) {
@@ -15961,10 +16864,12 @@ function createThreeVrm(__THREE__) {
 								dragForce: prevSchemaJoint.dragForce,
 								gravityPower: prevSchemaJoint.gravityPower,
 								stiffness: prevSchemaJoint.stiffness,
-								gravityDir: prevSchemaJoint.gravityDir != null ? new THREE142.Vector3().fromArray(prevSchemaJoint.gravityDir) : void 0
+								gravityDir: prevSchemaJoint.gravityDir != null ? new THREE232.Vector3().fromArray(prevSchemaJoint.gravityDir) : void 0
 							};
 							const joint = this._importJoint(node, child, setting, colliderGroupsForSpring);
 							if (center) joint.center = center;
+							const limit = this._tryImportLimitFromSchema(joint, prevSchemaJoint);
+							if (limit) joint.limit = limit;
 							manager.addJoint(joint);
 						}
 						prevSchemaJoint = schemaJoint;
@@ -15995,7 +16900,7 @@ function createThreeVrm(__THREE__) {
 					}
 					return { colliders: ((_a2 = schemaColliderGroup.colliders) != null ? _a2 : []).map((schemaCollider, iCollider) => {
 						var _a3, _b2, _c2;
-						const offset = new THREE142.Vector3(0, 0, 0);
+						const offset = new THREE232.Vector3(0, 0, 0);
 						if (schemaCollider.offset) offset.set((_a3 = schemaCollider.offset.x) != null ? _a3 : 0, (_b2 = schemaCollider.offset.y) != null ? _b2 : 0, schemaCollider.offset.z ? -schemaCollider.offset.z : 0);
 						return this._importSphereCollider(node, {
 							offset,
@@ -16014,7 +16919,7 @@ function createThreeVrm(__THREE__) {
 							console.warn(`VRMSpringBoneLoaderPlugin: The spring bone group #${iBoneGroup} attempted to reference a node #${rootIndex} but not found. Skipping the node`);
 							return;
 						}
-						const gravityDir = new THREE142.Vector3();
+						const gravityDir = new THREE232.Vector3();
 						if (schemaBoneGroup.gravityDir) gravityDir.set((_a2 = schemaBoneGroup.gravityDir.x) != null ? _a2 : 0, (_b2 = schemaBoneGroup.gravityDir.y) != null ? _b2 : 0, (_c2 = schemaBoneGroup.gravityDir.z) != null ? _c2 : 0);
 						else gravityDir.set(0, -1, 0);
 						const center = schemaBoneGroup.center != null ? threeNodes[schemaBoneGroup.center] : void 0;
@@ -16085,6 +16990,78 @@ function createThreeVrm(__THREE__) {
 				helper.renderOrder = this.colliderHelperRoot.renderOrder;
 			}
 			return collider;
+		}
+		_importLimitCone(joint, params) {
+			const limit = new VRMSpringBoneLimitCone(params);
+			if (this.limitHelperRoot) {
+				const helper = new VRMSpringBoneLimitHelper(limit, joint);
+				this.limitHelperRoot.add(helper);
+				helper.renderOrder = this.limitHelperRoot.renderOrder;
+			}
+			return limit;
+		}
+		_importLimitHinge(joint, params) {
+			const limit = new VRMSpringBoneLimitHinge(params);
+			if (this.limitHelperRoot) {
+				const helper = new VRMSpringBoneLimitHelper(limit, joint);
+				this.limitHelperRoot.add(helper);
+				helper.renderOrder = this.limitHelperRoot.renderOrder;
+			}
+			return limit;
+		}
+		_importLimitSpherical(joint, params) {
+			const limit = new VRMSpringBoneLimitSpherical(params);
+			if (this.limitHelperRoot) {
+				const helper = new VRMSpringBoneLimitHelper(limit, joint);
+				this.limitHelperRoot.add(helper);
+				helper.renderOrder = this.limitHelperRoot.renderOrder;
+			}
+			return limit;
+		}
+		_tryImportLimitFromSchema(joint, schemaJoint) {
+			var _a, _b, _c, _d;
+			if (!this.useLimits) return;
+			const schemaLimit = (_a = schemaJoint.extensions) == null ? void 0 : _a[EXTENSION_NAME_LIMIT];
+			if (schemaLimit != null) {
+				const specVersionLimit = schemaLimit.specVersion;
+				if (!POSSIBLE_SPEC_VERSIONS_LIMIT.has(specVersionLimit)) console.warn(`VRMSpringBoneLoaderPlugin: Unknown ${EXTENSION_NAME_LIMIT} specVersion "${specVersionLimit}". Ignoring the limit`);
+				else {
+					if (specVersionLimit === "1.0-draft") console.warn(`VRMSpringBoneLoaderPlugin: Using a draft spec version of ${EXTENSION_NAME_LIMIT}: 1.0-draft. Some behaviors may be different. Consider updating the model file.`);
+					const schemaLimitLimit = schemaLimit.limit;
+					if (schemaLimitLimit.cone) return this._importLimitCone(joint, {
+						angle: schemaLimitLimit.cone.angle,
+						rotation: new THREE232.Quaternion().fromArray((_b = schemaLimitLimit.cone.rotation) != null ? _b : [
+							0,
+							0,
+							0,
+							1
+						])
+					});
+					else if (schemaLimitLimit.hinge) return this._importLimitHinge(joint, {
+						angle: schemaLimitLimit.hinge.angle,
+						rotation: new THREE232.Quaternion().fromArray((_c = schemaLimitLimit.hinge.rotation) != null ? _c : [
+							0,
+							0,
+							0,
+							1
+						])
+					});
+					else if (schemaLimitLimit.spherical) return this._importLimitSpherical(joint, {
+						pitch: schemaLimitLimit.spherical.pitch,
+						yaw: schemaLimitLimit.spherical.yaw,
+						rotation: new THREE232.Quaternion().fromArray((_d = schemaLimitLimit.spherical.rotation) != null ? _d : [
+							0,
+							0,
+							0,
+							1
+						])
+					});
+					else {
+						console.warn("VRMSpringBoneLoaderPlugin: Unknown limit type. Ignoring the limit");
+						return;
+					}
+				}
+			}
 		}
 	};
 	_VRMSpringBoneLoaderPlugin.EXTENSION_NAME = "VRMC_springBone";
@@ -16193,7 +17170,7 @@ function createThreeVrm(__THREE__) {
 				newArray[i * 3 + 2] += src.getZ(i) * weight;
 			}
 		}
-		return new THREE21.BufferAttribute(newArray, 3);
+		return new THREE25.BufferAttribute(newArray, 3);
 	}
 	function combineMorphs(vrm) {
 		var _a;
@@ -16259,14 +17236,14 @@ function createThreeVrm(__THREE__) {
 		if (attribute.getComponent) return attribute.getComponent(index, component);
 		else {
 			let value = attribute.array[index * attribute.itemSize + component];
-			if (attribute.normalized) value = THREE25.MathUtils.denormalize(value, attribute.array);
+			if (attribute.normalized) value = THREE26.MathUtils.denormalize(value, attribute.array);
 			return value;
 		}
 	}
 	function attributeSetComponentCompat(attribute, index, component, value) {
 		if (attribute.setComponent) attribute.setComponent(index, component, value);
 		else {
-			if (attribute.normalized) value = THREE26.MathUtils.normalize(value, attribute.array);
+			if (attribute.normalized) value = THREE27.MathUtils.normalize(value, attribute.array);
 			attribute.array[index * attribute.itemSize + component] = value;
 		}
 	}
@@ -16314,7 +17291,7 @@ function createThreeVrm(__THREE__) {
 			const { boneInverseMap, meshes } = group;
 			const newBones = Array.from(boneInverseMap.keys());
 			const newBoneInverses = Array.from(boneInverseMap.values());
-			const newSkeleton = new THREE27.Skeleton(newBones, newBoneInverses);
+			const newSkeleton = new THREE28.Skeleton(newBones, newBoneInverses);
 			const skeletonKey = skeletonDispatcher.getOrCreate(newSkeleton);
 			for (const mesh of meshes) {
 				const skinIndexAttr = mesh.geometry.getAttribute("skinIndex");
@@ -16329,7 +17306,7 @@ function createThreeVrm(__THREE__) {
 				}
 				mesh.geometry.setAttribute("skinIndex", newSkinIndexAttr);
 			}
-			for (const mesh of meshes) mesh.bind(newSkeleton, new THREE27.Matrix4());
+			for (const mesh of meshes) mesh.bind(newSkeleton, new THREE28.Matrix4());
 		}
 	}
 	function collectSkinnedMeshes(scene) {
@@ -16411,7 +17388,7 @@ function createThreeVrm(__THREE__) {
 	};
 	function shallowCloneBufferGeometry(geometry) {
 		var _a, _b, _c, _d;
-		const clone = new THREE27.BufferGeometry();
+		const clone = new THREE28.BufferGeometry();
 		clone.name = geometry.name;
 		clone.setIndex(geometry.index);
 		for (const [name, attribute] of Object.entries(geometry.attributes)) clone.setAttribute(name, attribute);
@@ -16497,8 +17474,8 @@ function createThreeVrm(__THREE__) {
 				bones.push(mesh.skeleton.bones[oldIndex]);
 				boneInverses.push(mesh.skeleton.boneInverses[oldIndex]);
 			}
-			const skeleton = new THREE28.Skeleton(bones, boneInverses);
-			mesh.bind(skeleton, new THREE28.Matrix4());
+			const skeleton = new THREE29.Skeleton(bones, boneInverses);
+			mesh.bind(skeleton, new THREE29.Matrix4());
 		}
 	}
 	function checkIsVertexUsed(attributes, originalIndex) {
@@ -16552,7 +17529,7 @@ function createThreeVrm(__THREE__) {
 			const index = originalIndexArray[i];
 			newIndexArray[i] = originalIndexNewIndexMap[index];
 		}
-		newGeometry.setIndex(new BufferAttribute9(newIndexArray, originalIndex.itemSize, originalIndex.normalized));
+		newGeometry.setIndex(new BufferAttribute12(newIndexArray, originalIndex.itemSize, originalIndex.normalized));
 	}
 	function remapAttributeArray(originalArray, newIndexOriginalIndexMap, stride) {
 		const ArrayCtor = originalArray.constructor;
@@ -16591,11 +17568,11 @@ function createThreeVrm(__THREE__) {
 			const originalInterleavedBufferArray = interleavedBuffer.array;
 			const { stride } = interleavedBuffer;
 			const [newInterleavedArray, _] = remapAttributeArray(originalInterleavedBufferArray, newIndexOriginalIndexMap, stride);
-			const newInterleavedBuffer = new THREE29.InterleavedBuffer(newInterleavedArray, stride);
+			const newInterleavedBuffer = new THREE30.InterleavedBuffer(newInterleavedArray, stride);
 			newInterleavedBuffer.setUsage(interleavedBuffer.usage);
 			for (const [attributeName, originalAttribute] of attributesInGroup) {
 				const { itemSize, offset, normalized } = originalAttribute;
-				const newAttribute = new THREE29.InterleavedBufferAttribute(newInterleavedBuffer, itemSize, offset, normalized);
+				const newAttribute = new THREE30.InterleavedBufferAttribute(newInterleavedBuffer, itemSize, offset, normalized);
 				newGeometry.setAttribute(attributeName, newAttribute);
 			}
 		}
@@ -16603,7 +17580,7 @@ function createThreeVrm(__THREE__) {
 			const originalAttributeArray = originalAttribute.array;
 			const { itemSize, normalized } = originalAttribute;
 			const [newAttributeArray, _] = remapAttributeArray(originalAttributeArray, newIndexOriginalIndexMap, itemSize);
-			newGeometry.setAttribute(attributeName, new BufferAttribute9(newAttributeArray, itemSize, normalized));
+			newGeometry.setAttribute(attributeName, new BufferAttribute12(newAttributeArray, itemSize, normalized));
 		}
 	}
 	function collectMorphAttributeGroups(morphAttributes) {
@@ -16645,11 +17622,11 @@ function createThreeVrm(__THREE__) {
 			const { stride } = interleavedBuffer;
 			const [newInterleavedArray, isAllZero] = remapAttributeArray(originalInterleavedBufferArray, newIndexOriginalIndexMap, stride);
 			allMorphsAreZero = allMorphsAreZero && isAllZero;
-			const newInterleavedBuffer = new THREE29.InterleavedBuffer(newInterleavedArray, stride);
+			const newInterleavedBuffer = new THREE30.InterleavedBuffer(newInterleavedArray, stride);
 			newInterleavedBuffer.setUsage(interleavedBuffer.usage);
 			for (const [attributeName, morphIndex, attribute] of attributesInGroup) {
 				const { itemSize, offset, normalized } = attribute;
-				const newAttribute = new THREE29.InterleavedBufferAttribute(newInterleavedBuffer, itemSize, offset, normalized);
+				const newAttribute = new THREE30.InterleavedBufferAttribute(newInterleavedBuffer, itemSize, offset, normalized);
 				newMorphAttributes[attributeName] ?? (newMorphAttributes[attributeName] = []);
 				newMorphAttributes[attributeName][morphIndex] = newAttribute;
 			}
@@ -16661,7 +17638,7 @@ function createThreeVrm(__THREE__) {
 			const [newAttributeArray, isAllZero] = remapAttributeArray(originalAttributeArray, newIndexOriginalIndexMap, itemSize);
 			allMorphsAreZero = allMorphsAreZero && isAllZero;
 			newMorphAttributes[attributeName] ?? (newMorphAttributes[attributeName] = []);
-			newMorphAttributes[attributeName][morphIndex] = new BufferAttribute9(newAttributeArray, itemSize, normalized);
+			newMorphAttributes[attributeName][morphIndex] = new BufferAttribute12(newAttributeArray, itemSize, normalized);
 		}
 		newGeometry.morphAttributes = allMorphsAreZero ? {} : newMorphAttributes;
 	}
@@ -16681,7 +17658,7 @@ function createThreeVrm(__THREE__) {
 			const { isVertexUsed, vertexCount, verticesUsed } = checkIsVertexUsed(geometry.attributes, originalIndex);
 			if (verticesUsed === vertexCount) return;
 			const { originalIndexNewIndexMap, newIndexOriginalIndexMap } = buildIndexMapsFromIsVertexUsed(isVertexUsed);
-			const newGeometry = new THREE29.BufferGeometry();
+			const newGeometry = new THREE30.BufferGeometry();
 			copyGeometryProperties(geometry, newGeometry);
 			geometryMap.set(geometry, newGeometry);
 			reorganizeIndexAttribute(newGeometry, originalIndex, originalIndexNewIndexMap);
@@ -16707,7 +17684,7 @@ function createThreeVrm(__THREE__) {
 	VRMUtils.removeUnnecessaryVertices = removeUnnecessaryVertices;
 	VRMUtils.rotateVRM0 = rotateVRM0;
 	/*!
-	* @pixiv/three-vrm-core v3.5.5
+	* @pixiv/three-vrm-core v3.6.0
 	* The implementation of core features of VRM, for @pixiv/three-vrm
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -16715,7 +17692,7 @@ function createThreeVrm(__THREE__) {
 	* https://github.com/pixiv/three-vrm/blob/release/LICENSE
 	*/
 	/*!
-	* @pixiv/three-vrm-materials-mtoon v3.5.5
+	* @pixiv/three-vrm-materials-mtoon v3.6.0
 	* MToon (toon material) module for @pixiv/three-vrm
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -16723,7 +17700,7 @@ function createThreeVrm(__THREE__) {
 	* https://github.com/pixiv/three-vrm/blob/release/LICENSE
 	*/
 	/*!
-	* @pixiv/three-vrm-materials-hdr-emissive-multiplier v3.5.5
+	* @pixiv/three-vrm-materials-hdr-emissive-multiplier v3.6.0
 	* Support VRMC_hdr_emissiveMultiplier for @pixiv/three-vrm
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -16731,7 +17708,7 @@ function createThreeVrm(__THREE__) {
 	* https://github.com/pixiv/three-vrm/blob/release/LICENSE
 	*/
 	/*!
-	* @pixiv/three-vrm-materials-v0compat v3.5.5
+	* @pixiv/three-vrm-materials-v0compat v3.6.0
 	* VRM0.0 materials compatibility layer plugin for @pixiv/three-vrm
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -16739,7 +17716,7 @@ function createThreeVrm(__THREE__) {
 	* https://github.com/pixiv/three-vrm/blob/release/LICENSE
 	*/
 	/*!
-	* @pixiv/three-vrm-node-constraint v3.5.5
+	* @pixiv/three-vrm-node-constraint v3.6.0
 	* Node constraint module for @pixiv/three-vrm
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -16747,7 +17724,7 @@ function createThreeVrm(__THREE__) {
 	* https://github.com/pixiv/three-vrm/blob/release/LICENSE
 	*/
 	/*!
-	* @pixiv/three-vrm-springbone v3.5.5
+	* @pixiv/three-vrm-springbone v3.6.0
 	* Spring bone module for @pixiv/three-vrm
 	*
 	* Copyright (c) 2019-2026 pixiv Inc.
@@ -16805,6 +17782,11 @@ function createThreeVrm(__THREE__) {
 		VRMSpringBoneColliderShapeSphere,
 		VRMSpringBoneJoint,
 		VRMSpringBoneJointHelper,
+		VRMSpringBoneLimit,
+		VRMSpringBoneLimitCone,
+		VRMSpringBoneLimitHelper,
+		VRMSpringBoneLimitHinge,
+		VRMSpringBoneLimitSpherical,
 		VRMSpringBoneLoaderPlugin,
 		VRMSpringBoneManager,
 		VRMUtils
@@ -16956,13 +17938,8 @@ var TurboWarpAFrameExtension = class {
 		this.lastEvent = null;
 		this.disposed = false;
 		this.vrms = new VrmAvatars(() => this.getThree());
-		this.handleSourceEditorDispose = () => {
-			this.removeSourceEditors();
-			(Scratch.vm?.runtime)?.off?.("RUNTIME_DISPOSED", this.handleSourceEditorDispose);
-		};
 		this.fixedEditors = fixedInputRegistration(Scratch);
 		this.removeSourceEditors = registerSourceEditors(Scratch);
-		(Scratch.vm?.runtime)?.on?.("RUNTIME_DISPOSED", this.handleSourceEditorDispose);
 		this.resetGraph();
 		this.runtimeCapability = createRuntimeCapability({
 			createScene: (layer, mode) => this.createScene({
@@ -17370,7 +18347,7 @@ var TurboWarpAFrameExtension = class {
 		this.fixedEditors.dispose();
 		if (this.disposed) return;
 		this.disposed = true;
-		this.handleSourceEditorDispose();
+		this.removeSourceEditors();
 		for (const key of [...this.animationPlaybacks.keys()]) this.stopPlayback(key, true);
 		this.vrms.clear();
 		this.rootElement?.parentElement?.remove();
