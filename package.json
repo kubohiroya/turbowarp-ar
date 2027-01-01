@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-ar",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "description": "A TurboWarp extension for camera-source based AR target state.",
   "author": {
     "name": "Hiroya Kubo",
