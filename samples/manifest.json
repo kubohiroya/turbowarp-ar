@@ -9,7 +9,7 @@
         "id": "turbowarpaframe",
         "unsandboxed": true,
         "bundle": "samples/dependencies/turbowarp-aframe.js",
-        "sha256": "6f984c03eeb7943f1497290e22a156ab7e52a90897ac0e2c181ac816aed43f60"
+        "sha256": "ec6a5456dc2ac4022ab36e2f9a97ee62e21ed3428d5133ec2eb8b3f38ad7d4ce"
       }
     ]
   },
