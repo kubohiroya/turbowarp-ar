@@ -50,6 +50,79 @@ function parseFixedNumberInput(input) {
 		value
 	}) : invalidNumber;
 }
+/** Registers at once, and again for each project until disposed. */
+function startRegistration(scratch, runtime, definitions) {
+	const { gui = {} } = scratch || {};
+	const api = gui.blockEditors;
+	if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
+	const events = runtime || {};
+	const removers = [];
+	let registered = false;
+	let disposed = false;
+	let between = false;
+	const release = () => {
+		registered = false;
+		for (const remove of removers.splice(0).reverse()) remove();
+	};
+	const register = () => {
+		if (disposed || registered) return;
+		registered = true;
+		try {
+			for (const definition of definitions) {
+				const remove = api.registerFixedInputEditor(definition);
+				if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
+				removers.push(remove);
+			}
+		} catch (error) {
+			release();
+			throw error;
+		}
+	};
+	const restore = () => {
+		between = false;
+		try {
+			register();
+		} catch (error) {
+			console.error("Fixed input editors were not registered again:", error);
+		}
+	};
+	const suspend = () => {
+		between = true;
+		release();
+	};
+	const dispose = () => {
+		if (disposed) return;
+		disposed = true;
+		if (events.off) {
+			events.off("RUNTIME_DISPOSED", suspend);
+			events.off("PROJECT_LOADED", restore);
+		}
+		release();
+	};
+	try {
+		register();
+		if (events.on) {
+			events.on("RUNTIME_DISPOSED", suspend);
+			events.on("PROJECT_LOADED", restore);
+		}
+	} catch (error) {
+		dispose();
+		throw error;
+	}
+	return {
+		register,
+		betweenProjects: () => between,
+		dispose
+	};
+}
+/**
+* Registers `definitions` again for each project, until disposed. An extension that does this itself
+* must stop, or its editors are registered twice. Returns `undefined` without GUI support.
+*/
+function registerFixedInputDefinitions(scratch, runtime, definitions) {
+	const registration = startRegistration(scratch, runtime, definitions);
+	return registration && registration.dispose;
+}
 var block_editor_fixed_inputs_schema_default = {
 	$schema: "https://json-schema.org/draft/2020-12/schema",
 	$id: "https://kubohiroya.github.io/turbowarp-ar/schemas/block-editor-fixed-inputs.schema.json",
@@ -306,50 +379,10 @@ var fixedInputEditors = [
 		], "trim-lower")]
 	}
 ];
-/** Register metadata only; the GUI startup capability owns editor activation. */
+/** Registers the editors again for each project, until the returned owner dispose is called. */
 function registerFixedInputEditors(scratch, definitions, runtimeOverride) {
-	const host = scratch;
-	const api = host.gui?.blockEditors;
-	if (!definitions.length || api?.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return () => {};
-	const runtime = runtimeOverride ?? host.vm?.runtime;
-	const removers = [];
-	let state = "registered";
-	const release = () => {
-		for (const remove of removers.splice(0).reverse()) remove();
-	};
-	const register = () => {
-		try {
-			for (const definition of definitions) {
-				const remove = api.registerFixedInputEditor.call(api, definition);
-				if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
-				removers.push(remove);
-			}
-		} catch (error) {
-			release();
-			throw error;
-		}
-	};
-	const releaseForRuntimeDispose = () => {
-		if (state !== "registered") return;
-		state = "released";
-		release();
-	};
-	const restoreAfterProjectLoad = () => {
-		if (state !== "released") return;
-		register();
-		state = "registered";
-	};
-	const dispose = () => {
-		if (state === "disposed") return;
-		state = "disposed";
-		runtime?.off?.("RUNTIME_DISPOSED", releaseForRuntimeDispose);
-		runtime?.off?.("PROJECT_LOADED", restoreAfterProjectLoad);
-		release();
-	};
-	register();
-	runtime?.on?.("RUNTIME_DISPOSED", releaseForRuntimeDispose);
-	runtime?.on?.("PROJECT_LOADED", restoreAfterProjectLoad);
-	return dispose;
+	const runtime = runtimeOverride ?? scratch?.vm?.runtime;
+	return (definitions.length ? registerFixedInputDefinitions(scratch, runtime, definitions) : void 0) ?? (() => {});
 }
 var block_definitions_default = {
 	extensionName: "TurboWarp-AR",
