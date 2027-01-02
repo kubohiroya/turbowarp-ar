@@ -1,44 +1,16 @@
-import {parseFixedNumberInput, registerFixedInputDefinitions} from '@kubohiroya/turbowarp-extension-data-editor';
-import type {FixedInputBinding, FixedInputEditorOptions, FixedBlockSnapshot, JsonValue, LiteralValue} from '@kubohiroya/turbowarp-extension-data-editor';
+import {fixedChoiceBinding, fixedNumberBinding, registerFixedInputDefinitions} from '@kubohiroya/turbowarp-extension-data-editor';
+import type {FixedInputBinding, FixedInputEditorOptions} from '@kubohiroya/turbowarp-extension-data-editor';
 import {fixedInputBundle} from './fixed-input-schema.js';
 
-const invalid = () => [{message: 'Invalid fixed input.'}];
-function number(value: JsonValue | LiteralValue): number {
-  if ((typeof value !== 'number' && typeof value !== 'string') ||
-      (typeof value === 'string' && value.trim() === '')) throw new TypeError('Unrepresentable numeric literal.');
-  const result = Number(value);
-  if (!Number.isFinite(result)) throw new TypeError('Nonfinite numeric literal.');
-  return result;
-}
-function numericBinding(opcode: string, argument: string): FixedInputBinding {
-  return {argument, schemaBundle: fixedInputBundle(opcode, argument), control: {label: argument, kind: 'number'}, read: number,
-    encode(value) {
-      const parsed = parseFixedNumberInput(value);
-      if (parsed.kind !== 'valid') throw new TypeError('Invalid numeric token.');
-      return parsed.token;
-    },
-    validateCandidate(candidate, _context, finalSnapshot) {
-      try { number(candidate); return ownerCheck(opcode, argument, candidate, finalSnapshot) ? [] : invalid(); }
-      catch { return invalid(); }
-    }};
-}
-function enumBinding(opcode: string, argument: string, choices: readonly string[], normalization: 'none'|'trim'|'trim-lower'): FixedInputBinding {
-  const project = (value: JsonValue|LiteralValue) => {
-    if (typeof value !== 'string') return value;
-    const normalized = normalization === 'none' ? value : normalization === 'trim' ? value.trim() : value.trim().toLowerCase();
-    return choices.includes(normalized) ? normalized : value;
-  };
-  return {argument, schemaBundle: fixedInputBundle(opcode, argument), control: {label: argument, kind: 'enum', choices: choices.map(value=>({value}))},
-    read: project,
-    encode(value) { if(typeof value !== 'string' || !choices.includes(value)) throw new TypeError('Choose a known value.'); return value; },
-    validateCandidate(candidate, _context, finalSnapshot) {
-      try {return typeof candidate === 'string' && choices.includes(candidate) && ownerCheck(opcode, argument, candidate, finalSnapshot) ? [] : invalid();}
-      catch {return invalid();}
-    }};
-}
+const numericBinding = (opcode: string, argument: string): FixedInputBinding =>
+  fixedNumberBinding({argument, schemaBundle: fixedInputBundle(opcode, argument), label: argument});
+const enumBinding = (opcode: string, argument: string, choices: readonly string[], normalize: (value: string) => string): FixedInputBinding =>
+  fixedChoiceBinding({argument, schemaBundle: fixedInputBundle(opcode, argument), label: argument,
+    choices: choices.map(value => ({value})), normalize});
+const trim = (value: string) => value.trim();
+const trimLower = (value: string) => value.trim().toLowerCase();
 // Per-field schema constraints are checked by the common prepared engine against the exact candidate.
 // Clamp/fallback and device/session prerequisites remain runtime behavior, never editor providers.
-function ownerCheck(_opcode: string, _argument: string, _candidate: LiteralValue, _snapshot: FixedBlockSnapshot): boolean { void [_opcode, _argument, _candidate, _snapshot]; return true; }
 
 const extensionId = 'kubohiroyaar';
 const validationContext = () => ({consumerId:'turbowarp-ar', nowMs:0, settings:null});
@@ -47,7 +19,7 @@ export const fixedInputEditors: readonly FixedInputEditorOptions[] = [
     contractId: 'turbowarp-ar/createARScene', contractRevision: '1', validationContext,
     readOnlyArguments: [],
     bindings: [
-    enumBinding('createARScene', 'LAYER', ["above-stage", "below-stage"], 'trim')
+    enumBinding('createARScene', 'LAYER', ["above-stage", "below-stage"], trim)
     ]
   },
   {apiVersion: 1, extensionId, editorId: 'setARTargetVisible-fixed', opcodes: [`${extensionId}_setARTargetVisible`],
@@ -79,14 +51,14 @@ export const fixedInputEditors: readonly FixedInputEditorOptions[] = [
     contractId: 'turbowarp-ar/arTargetPosition', contractRevision: '1', validationContext,
     readOnlyArguments: [],
     bindings: [
-    enumBinding('arTargetPosition', 'AXIS', ["x", "y", "z"], 'trim-lower')
+    enumBinding('arTargetPosition', 'AXIS', ["x", "y", "z"], trimLower)
     ]
   },
   {apiVersion: 1, extensionId, editorId: 'arTargetRotation-fixed', opcodes: [`${extensionId}_arTargetRotation`],
     contractId: 'turbowarp-ar/arTargetRotation', contractRevision: '1', validationContext,
     readOnlyArguments: [],
     bindings: [
-    enumBinding('arTargetRotation', 'AXIS', ["x", "y", "z"], 'trim-lower')
+    enumBinding('arTargetRotation', 'AXIS', ["x", "y", "z"], trimLower)
     ]
   }
 ];

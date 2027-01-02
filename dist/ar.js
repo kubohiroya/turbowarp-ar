@@ -3,7 +3,7 @@
 // Description: A TurboWarp extension for camera-source based AR target state.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.10.6
+// Version: 0.10.7
 // Package: @kubohiroya/turbowarp-ar
 // Repository: https://github.com/kubohiroya/turbowarp-ar
 
@@ -50,11 +50,83 @@ function parseFixedNumberInput(input) {
 		value
 	}) : invalidNumber;
 }
-/** Registers at once, and again for each project until disposed. */
+/** Reads a saved number. Spellings such as `001` are projections only; blank and nonfinite text throws. */
+function readFixedNumber(value) {
+	if (typeof value !== "string" && typeof value !== "number" || typeof value === "string" && value.trim() === "") throw new TypeError("Invalid numeric projection.");
+	const number = Number(value);
+	if (!Number.isFinite(number)) throw new TypeError("Invalid numeric projection.");
+	return number;
+}
+var validateCandidate = ({ argument, validate }, accepts) => (candidate, _context, snapshot) => {
+	try {
+		if (accepts(candidate) && (!validate || validate(candidate, snapshot))) return [];
+	} catch (_a) {}
+	return [{
+		path: argument,
+		message: "Check this value before saving."
+	}];
+};
+var labelled = ({ label, help }) => ({
+	...label === void 0 ? {} : { label },
+	...help === void 0 ? {} : { help }
+});
+/** A number input: old spellings are shown, and only a strict new number is written. */
+function fixedNumberBinding(options) {
+	return {
+		argument: options.argument,
+		schemaBundle: options.schemaBundle,
+		control: {
+			kind: "number",
+			...labelled(options)
+		},
+		read: readFixedNumber,
+		encode(value) {
+			const parsed = parseFixedNumberInput(value);
+			if (parsed.kind !== "valid") throw new TypeError("Invalid new number.");
+			return parsed.token;
+		},
+		validateCandidate: validateCandidate(options, (candidate) => {
+			readFixedNumber(candidate);
+			return true;
+		})
+	};
+}
+/** A closed list of values. An unknown saved value is shown as it is until a choice replaces it. */
+function fixedChoiceBinding(options) {
+	const { choices, normalize = (value) => value } = options;
+	const known = (value) => choices.some((choice) => choice.value === value);
+	return {
+		argument: options.argument,
+		schemaBundle: options.schemaBundle,
+		control: {
+			kind: "enum",
+			...labelled(options),
+			choices
+		},
+		read(value) {
+			if (typeof value !== "string") throw new TypeError("Invalid string projection.");
+			const choice = normalize(value);
+			return known(choice) ? choice : value;
+		},
+		encode(value) {
+			if (typeof value !== "string" || !known(value)) throw new TypeError("Invalid new enum value.");
+			return value;
+		},
+		validateCandidate: validateCandidate(options, known)
+	};
+}
+var methods = {
+	fixedInputs: "registerFixedInputEditor",
+	schemaBundles: "registerSchemaBundle",
+	sourceEditors: "registerSourceEditor"
+};
+/** Registers at once, and again for each project until disposed. Kinds that the GUI lacks are left out. */
 function startRegistration(scratch, runtime, definitions) {
 	const { gui = {} } = scratch || {};
 	const api = gui.blockEditors;
-	if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
+	if (!api || api.apiVersion !== 1) return void 0;
+	const kinds = Object.keys(methods).filter((kind) => definitions[kind] && typeof api[methods[kind]] === "function");
+	if (!kinds.length) return void 0;
 	const events = runtime || {};
 	const removers = [];
 	let registered = false;
@@ -64,13 +136,13 @@ function startRegistration(scratch, runtime, definitions) {
 		registered = false;
 		for (const remove of removers.splice(0).reverse()) remove();
 	};
-	const register = () => {
-		if (disposed || registered) return;
+	const read = () => kinds.map((kind) => [methods[kind], definitions[kind]()]);
+	const add = (groups) => {
 		registered = true;
 		try {
-			for (const definition of definitions) {
-				const remove = api.registerFixedInputEditor(definition);
-				if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
+			for (const [method, group] of groups) for (const definition of group) {
+				const remove = api[method](definition);
+				if (typeof remove !== "function") throw new TypeError("Invalid block editor registration disposer.");
 				removers.push(remove);
 			}
 		} catch (error) {
@@ -78,12 +150,21 @@ function startRegistration(scratch, runtime, definitions) {
 			throw error;
 		}
 	};
+	const register = () => {
+		if (!disposed && !registered) add(read());
+	};
+	const refresh = () => {
+		if (disposed || between) return;
+		const groups = read();
+		release();
+		add(groups);
+	};
 	const restore = () => {
 		between = false;
 		try {
 			register();
 		} catch (error) {
-			console.error("Fixed input editors were not registered again:", error);
+			console.error("Block editors were not registered again:", error);
 		}
 	};
 	const suspend = () => {
@@ -111,6 +192,7 @@ function startRegistration(scratch, runtime, definitions) {
 	}
 	return {
 		register,
+		refresh,
 		betweenProjects: () => between,
 		dispose
 	};
@@ -120,7 +202,7 @@ function startRegistration(scratch, runtime, definitions) {
 * must stop, or its editors are registered twice. Returns `undefined` without GUI support.
 */
 function registerFixedInputDefinitions(scratch, runtime, definitions) {
-	const registration = startRegistration(scratch, runtime, definitions);
+	const registration = startRegistration(scratch, runtime, { fixedInputs: () => definitions });
 	return registration && registration.dispose;
 }
 var block_editor_fixed_inputs_schema_default = {
@@ -227,68 +309,20 @@ function fixedInputBundle(opcode, argument) {
 		}
 	};
 }
-var invalid = () => [{ message: "Invalid fixed input." }];
-function number(value) {
-	if (typeof value !== "number" && typeof value !== "string" || typeof value === "string" && value.trim() === "") throw new TypeError("Unrepresentable numeric literal.");
-	const result = Number(value);
-	if (!Number.isFinite(result)) throw new TypeError("Nonfinite numeric literal.");
-	return result;
-}
-function numericBinding(opcode, argument) {
-	return {
-		argument,
-		schemaBundle: fixedInputBundle(opcode, argument),
-		control: {
-			label: argument,
-			kind: "number"
-		},
-		read: number,
-		encode(value) {
-			const parsed = parseFixedNumberInput(value);
-			if (parsed.kind !== "valid") throw new TypeError("Invalid numeric token.");
-			return parsed.token;
-		},
-		validateCandidate(candidate, _context, finalSnapshot) {
-			try {
-				number(candidate);
-				return ownerCheck(opcode, argument, candidate, finalSnapshot) ? [] : invalid();
-			} catch {
-				return invalid();
-			}
-		}
-	};
-}
-function enumBinding(opcode, argument, choices, normalization) {
-	const project = (value) => {
-		if (typeof value !== "string") return value;
-		const normalized = normalization === "none" ? value : normalization === "trim" ? value.trim() : value.trim().toLowerCase();
-		return choices.includes(normalized) ? normalized : value;
-	};
-	return {
-		argument,
-		schemaBundle: fixedInputBundle(opcode, argument),
-		control: {
-			label: argument,
-			kind: "enum",
-			choices: choices.map((value) => ({ value }))
-		},
-		read: project,
-		encode(value) {
-			if (typeof value !== "string" || !choices.includes(value)) throw new TypeError("Choose a known value.");
-			return value;
-		},
-		validateCandidate(candidate, _context, finalSnapshot) {
-			try {
-				return typeof candidate === "string" && choices.includes(candidate) && ownerCheck(opcode, argument, candidate, finalSnapshot) ? [] : invalid();
-			} catch {
-				return invalid();
-			}
-		}
-	};
-}
-function ownerCheck(_opcode, _argument, _candidate, _snapshot) {
-	return true;
-}
+var numericBinding = (opcode, argument) => fixedNumberBinding({
+	argument,
+	schemaBundle: fixedInputBundle(opcode, argument),
+	label: argument
+});
+var enumBinding = (opcode, argument, choices, normalize) => fixedChoiceBinding({
+	argument,
+	schemaBundle: fixedInputBundle(opcode, argument),
+	label: argument,
+	choices: choices.map((value) => ({ value })),
+	normalize
+});
+var trim = (value) => value.trim();
+var trimLower = (value) => value.trim().toLowerCase();
 var extensionId = "kubohiroyaar";
 var validationContext = () => ({
 	consumerId: "turbowarp-ar",
@@ -305,7 +339,7 @@ var fixedInputEditors = [
 		contractRevision: "1",
 		validationContext,
 		readOnlyArguments: [],
-		bindings: [enumBinding("createARScene", "LAYER", ["above-stage", "below-stage"], "trim")]
+		bindings: [enumBinding("createARScene", "LAYER", ["above-stage", "below-stage"], trim)]
 	},
 	{
 		apiVersion: 1,
@@ -361,7 +395,7 @@ var fixedInputEditors = [
 			"x",
 			"y",
 			"z"
-		], "trim-lower")]
+		], trimLower)]
 	},
 	{
 		apiVersion: 1,
@@ -376,7 +410,7 @@ var fixedInputEditors = [
 			"x",
 			"y",
 			"z"
-		], "trim-lower")]
+		], trimLower)]
 	}
 ];
 /** Registers the editors again for each project, until the returned owner dispose is called. */
